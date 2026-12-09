@@ -86,7 +86,7 @@ describe("bn128", async function () {
         const Ainv = await bn128.Fr.ifft(A);
 
         for (let i=0; i<N; i++) {
-//            console.log(Fr.toString(Ainv[i]));
+            // console.log(Fr.toString(Ainv[i]));
             assert(Fr.eq(a[i], Ainv[i]));
         }
     });
@@ -106,7 +106,7 @@ describe("bn128", async function () {
         const Ainv = await bn128.Fr.ifft(A);
 
         for (let i=0; i<N; i++) {
-//            console.log(Fr.toString(Ainv[i]));
+            // console.log(Fr.toString(Ainv[i]));
             assert(Fr.eq(a[i], Ainv[i]));
         }
 
