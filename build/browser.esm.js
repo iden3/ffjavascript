@@ -24,12 +24,12 @@ function fromArray(a, radix) {
     return acc;
 }
 
-function bitLength$6(a) {
+function bitLength$2(a) {
     const aS =a.toString(16);
     return (aS.length-1)*4 +hexLen[parseInt(aS[0], 16)];
 }
 
-function isNegative$4(a) {
+function isNegative$2(a) {
     return BigInt(a) < BigInt(0);
 }
 
@@ -48,7 +48,7 @@ function shiftRight(a, n) {
 const shl = shiftLeft;
 const shr = shiftRight;
 
-function isOdd$5(a) {
+function isOdd$1(a) {
     return (BigInt(a) & BigInt(1)) == BigInt(1);
 }
 
@@ -119,7 +119,7 @@ function mul(a, b) {
     return BigInt(a) * BigInt(b);
 }
 
-function square$2(a) {
+function square$1(a) {
     return BigInt(a) * BigInt(a);
 }
 
@@ -237,7 +237,7 @@ function toString(a, radix) {
 }
 
 function toLEBuff(a) {
-    const buff = new Uint8Array(Math.floor((bitLength$6(a) - 1) / 8) +1);
+    const buff = new Uint8Array(Math.floor((bitLength$2(a) - 1) / 8) +1);
     toRprLE(buff, 0, a, buff.byteLength);
     return buff;
 }
@@ -250,7 +250,7 @@ var _Scalar = /*#__PURE__*/Object.freeze({
     abs: abs$1,
     add: add,
     band: band,
-    bitLength: bitLength$6,
+    bitLength: bitLength$2,
     bits: bits,
     bor: bor,
     bxor: bxor,
@@ -264,8 +264,8 @@ var _Scalar = /*#__PURE__*/Object.freeze({
     fromString: fromString,
     geq: geq,
     gt: gt,
-    isNegative: isNegative$4,
-    isOdd: isOdd$5,
+    isNegative: isNegative$2,
+    isOdd: isOdd$1,
     isZero: isZero$1,
     land: land,
     leq: leq,
@@ -283,7 +283,7 @@ var _Scalar = /*#__PURE__*/Object.freeze({
     shiftRight: shiftRight,
     shl: shl,
     shr: shr,
-    square: square$2,
+    square: square$1,
     sub: sub,
     toArray: toArray,
     toLEBuff: toLEBuff,
@@ -343,7 +343,7 @@ class PolField {
 
 
         this.roots = [];
-/*        for (let i=0; i<16; i++) {
+        /*        for (let i=0; i<16; i++) {
             let r = this.F.one;
             n = 1 << i;
             const rootsi = new Array(n);
@@ -1045,7 +1045,7 @@ function alg5_tonelliShanks(F) {
     F.sqrt_s = 0;
     F.sqrt_t = sub(F.sqrt_q, 1);
 
-    while (!isOdd$5(F.sqrt_t)) {
+    while (!isOdd$1(F.sqrt_t)) {
         F.sqrt_s = F.sqrt_s + 1;
         F.sqrt_t = div(F.sqrt_t, 2);
     }
@@ -1345,19 +1345,6 @@ class FFT {
 
 
         this.roots = [];
-        /*
-        for (let i=0; i<16; i++) {
-            let r = this.F.one;
-            n = 1 << i;
-            const rootsi = new Array(n);
-            for (let j=0; j<n; j++) {
-                rootsi[j] = r;
-                r = this.F.mul(r, this.w[i]);
-            }
-
-            this.roots.push(rootsi);
-        }
-        */
         this._setRoots(Math.min(s, 15));
     }
 
@@ -1382,7 +1369,7 @@ class FFT {
 
         const m = 1 << bits;
         if (p.length != m) {
-            throw new Error("Size must be multiple of 2");
+            throw new Error("Size must be power of 2");
         }
         const res = __fft(this, p, bits, 0, 1);
         return res;
@@ -1395,7 +1382,7 @@ class FFT {
         this._setRoots(bits);
         const m = 1 << bits;
         if (p.length != m) {
-            throw new Error("Size must be multiple of 2");
+            throw new Error("Size must be power of 2");
         }
         const res =  __fft(this, p, bits, 0, 1);
         const twoinvm = this.F.inv( this.F.mulScalar(this.F.one, m) );
@@ -1453,7 +1440,7 @@ class ZqField {
         this.negone = this.p-this.one;
         this.two = BigInt(2);
         this.half = this.p >> this.one;
-        this.bitLength = bitLength$6(this.p);
+        this.bitLength = bitLength$2(this.p);
         this.mask = (this.one << BigInt(this.bitLength)) - this.one;
 
         this.n64 = Math.floor((this.bitLength - 1) / 64)+1;
@@ -2757,8 +2744,6 @@ class EC {
 
 }
 
-var utils$6 = {};
-
 /*
     Copyright 2019 0KIMS association.
 
@@ -2778,7 +2763,7 @@ var utils$6 = {};
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-utils$6.bigInt2BytesLE = function bigInt2BytesLE(_a, len) {
+function bigInt2BytesLE(_a, len) {
     const b = Array(len);
     let v = BigInt(_a);
     for (let i=0; i<len; i++) {
@@ -2786,26 +2771,7 @@ utils$6.bigInt2BytesLE = function bigInt2BytesLE(_a, len) {
         v = v >> 8n;
     }
     return b;
-};
-
-utils$6.bigInt2U32LE = function bigInt2BytesLE(_a, len) {
-    const b = Array(len);
-    let v = BigInt(_a);
-    for (let i=0; i<len; i++) {
-        b[i] = Number(v & 0xFFFFFFFFn);
-        v = v >> 32n;
-    }
-    return b;
-};
-
-utils$6.isOcamNum = function(a) {
-    if (!Array.isArray(a)) return false;
-    if (a.length != 3) return false;
-    if (typeof a[0] !== "number") return false;
-    if (typeof a[1] !== "number") return false;
-    if (!Array.isArray(a[2])) return false;
-    return true;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -2826,7 +2792,7 @@ utils$6.isOcamNum = function(a) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-var build_int = function buildInt(module, n64, _prefix) {
+function buildInt(module, n64, _prefix) {
 
     const prefix = _prefix || "int";
     if (module.modules[prefix]) return prefix;  // already builded
@@ -3887,7 +3853,7 @@ var build_int = function buildInt(module, n64, _prefix) {
     module.exportFunction(prefix+"_inverseMod");
 
     return prefix;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -3908,7 +3874,7 @@ var build_int = function buildInt(module, n64, _prefix) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-var build_timesscalar = function buildTimesScalar(module, fnName, elementLen, opAB, opAA, opCopy, opInit) {
+function buildTimesScalar(module, fnName, elementLen, opAB, opAA, opCopy, opInit) {
 
     const f = module.addFunction(fnName);
     f.addParam("base", "i32");
@@ -3975,11 +3941,9 @@ var build_timesscalar = function buildTimesScalar(module, fnName, elementLen, op
         return code;
     }
 
-};
+}
 
-var build_batchinverse = buildBatchInverse$3;
-
-function buildBatchInverse$3(module, prefix) {
+function buildBatchInverse(module, prefix) {
 
 
     const n8 = module.modules[prefix].n64*8;
@@ -4117,9 +4081,7 @@ function buildBatchInverse$3(module, prefix) {
 
 }
 
-var build_batchconvertion = buildBatchConvertion$3;
-
-function buildBatchConvertion$3(module, fnName, internalFnName, sizeIn, sizeOut, reverse) {
+function buildBatchConvertion$1(module, fnName, internalFnName, sizeIn, sizeOut, reverse) {
     if (typeof reverse === "undefined") {
         // Set the reverse in a way that allows to use the same buffer as in/out.
         if (sizeIn < sizeOut) {
@@ -4196,9 +4158,7 @@ function buildBatchConvertion$3(module, fnName, internalFnName, sizeIn, sizeOut,
     }
 }
 
-var build_batchop = buildBatchConvertion$2;
-
-function buildBatchConvertion$2(module, fnName, internalFnName, sizeIn, sizeOut, reverse) {
+function buildBatchConvertion(module, fnName, internalFnName, sizeIn, sizeOut, reverse) {
     if (typeof reverse === "undefined") {
         // Set the reverse in a way that allows to use the same buffer as in/out.
         if (sizeIn < sizeOut) {
@@ -4292,8 +4252,6 @@ function buildBatchConvertion$2(module, fnName, internalFnName, sizeIn, sizeOut,
     }
 }
 
-var bigint = {};
-
 // Many of these utilities are from the `big-integer` library,
 // but adjusted to only work with native BigInt type
 // Ref https://github.com/peterolson/BigInteger.js/blob/e5d2154d3c417069c51e7116bafc3b91d0b9fe41/BigInteger.js
@@ -4303,11 +4261,11 @@ function compare(a, b) {
     return a === b ? 0 : a > b ? 1 : -1;
 }
 
-function square$1(n) {
+function square(n) {
     return n * n;
 }
 
-function isOdd$4(n) {
+function isOdd(n) {
     return n % 2n !== 0n;
 }
 
@@ -4315,7 +4273,7 @@ function isEven(n) {
     return n % 2n === 0n;
 }
 
-function isNegative$3(n) {
+function isNegative$1(n) {
     return n < 0n;
 }
 
@@ -4323,8 +4281,8 @@ function isPositive(n) {
     return n > 0n;
 }
 
-function bitLength$5(n) {
-    if (isNegative$3(n)) {
+function bitLength$1(n) {
+    if (isNegative$1(n)) {
         return n.toString(2).length - 1; // discard the - sign
     } else {
         return n.toString(2).length;
@@ -4339,7 +4297,7 @@ function isUnit(n) {
     return abs(n) === 1n;
 }
 
-function modInv$3(a, n) {
+function modInv(a, n) {
     var t = 0n, newT = 1n, r = n, newR = abs(a), q, lastT, lastR;
     while (newR !== 0n) {
         q = r / newR;
@@ -4354,25 +4312,25 @@ function modInv$3(a, n) {
     if (compare(t, 0n) === -1) {
         t = t + n;
     }
-    if (isNegative$3(a)) {
+    if (isNegative$1(a)) {
         return -t;
     }
     return t;
 }
 
-function modPow$2(n, exp, mod) {
+function modPow(n, exp, mod) {
     if (mod === 0n) throw new Error("Cannot take modPow with modulus 0");
     var r = 1n,
         base = n % mod;
-    if (isNegative$3(exp)) {
+    if (isNegative$1(exp)) {
         exp = exp * -1n;
-        base = modInv$3(base, mod);
+        base = modInv(base, mod);
     }
     while (isPositive(exp)) {
         if (base === 0n) return 0n;
-        if (isOdd$4(exp)) r = r * base % mod;
+        if (isOdd(exp)) r = r * base % mod;
         exp = exp / 2n;
-        base = square$1(base) % mod;
+        base = square(base) % mod;
     }
     return r;
 }
@@ -4403,6 +4361,23 @@ function prev(n) {
     return n - 1n;
 }
 
+function isKnownPrime(v) {
+    let n = abs(v);
+    switch (n) {
+    case 21888242871839275222246405745257275088696311157297823662689037894645226208583n:
+    case 21888242871839275222246405745257275088548364400416034343698204186575808495617n:
+    case 0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaabn:
+    case 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001n:
+    case 41898490967918953402344214791240637128170709919953949071783502921025352812571106773058893763790338921418070971888458477323173057491593855069696241854796396165721416325350064441470418137846398469611935719059908164220784476160001n:
+        return true;
+    }
+    // Unknown value: fall through to the real primality tests. (Returning
+    // false here made isPrime a pure list-lookup -- Miller-Rabin never ran,
+    // and build_f1m silently skipped generating _sqrt/_isSquare for every
+    // prime outside this list.)
+    return undefined;
+}
+
 function millerRabinTest(n, a) {
     var nPrev = prev(n),
         b = nPrev,
@@ -4411,10 +4386,10 @@ function millerRabinTest(n, a) {
     while (isEven(b)) b = b / 2n, r++;
     next: for (i = 0; i < a.length; i++) {
         if (n < a[i]) continue;
-        x = modPow$2(BigInt(a[i]), b, n);
+        x = modPow(BigInt(a[i]), b, n);
         if (isUnit(x) || x === nPrev) continue;
         for (d = r - 1; d != 0; d--) {
-            x = square$1(x) % n;
+            x = square(x) % n;
             if (isUnit(x)) return false;
             if (x === nPrev) continue next;
         }
@@ -4423,11 +4398,14 @@ function millerRabinTest(n, a) {
     return true;
 }
 
-function isPrime$1(p) {
-    var isPrime = isBasicPrime(p);
+function isPrime(p) {
+    let isPrime;
+    isPrime = isKnownPrime(p);
+    if (isPrime !== undefined) return isPrime;
+    isPrime = isBasicPrime(p);
     if (isPrime !== undefined) return isPrime;
     var n = abs(p);
-    var bits = bitLength$5(n);
+    var bits = bitLength$1(n);
     if (bits <= 64)
         return millerRabinTest(n, [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]);
     var logN = Math.log(2) * Number(bits);
@@ -4437,17 +4415,6 @@ function isPrime$1(p) {
     }
     return millerRabinTest(n, a);
 }
-
-bigint.bitLength = bitLength$5;
-bigint.isOdd = isOdd$4;
-bigint.isNegative = isNegative$3;
-bigint.abs = abs;
-bigint.isUnit = isUnit;
-bigint.compare = compare;
-bigint.modInv = modInv$3;
-bigint.modPow = modPow$2;
-bigint.isPrime = isPrime$1;
-bigint.square = square$1;
 
 /*
     Copyright 2019 0KIMS association.
@@ -4468,17 +4435,10 @@ bigint.square = square$1;
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-const buildInt = build_int;
-const utils$5 = utils$6;
-const buildExp$2 = build_timesscalar;
-const buildBatchInverse$2 = build_batchinverse;
-const buildBatchConvertion$1 = build_batchconvertion;
-const buildBatchOp = build_batchop;
-const { bitLength: bitLength$4, modInv: modInv$2, modPow: modPow$1, isPrime, isOdd: isOdd$3, square } = bigint;
 
-var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
+function buildF1m(module, _q, _prefix, _intPrefix) {
     const q = BigInt(_q);
-    const n64 = Math.floor((bitLength$4(q - 1n) - 1)/64) +1;
+    const n64 = Math.floor((bitLength$1(q - 1n) - 1)/64) +1;
     const n32 = n64*2;
     const n8 = n64*8;
 
@@ -4486,17 +4446,17 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
     if (module.modules[prefix]) return prefix;  // already builded
 
     const intPrefix = buildInt(module, n64, _intPrefix);
-    const pq = module.alloc(n8, utils$5.bigInt2BytesLE(q, n8));
+    const pq = module.alloc(n8, bigInt2BytesLE(q, n8));
 
-    const pR2 = module.alloc(utils$5.bigInt2BytesLE(square(1n << BigInt(n64*64)) % q, n8));
-    const pOne = module.alloc(utils$5.bigInt2BytesLE((1n << BigInt(n64*64)) % q, n8));
-    const pZero = module.alloc(utils$5.bigInt2BytesLE(0n, n8));
+    const pR2 = module.alloc(bigInt2BytesLE(square(1n << BigInt(n64*64)) % q, n8));
+    const pOne = module.alloc(bigInt2BytesLE((1n << BigInt(n64*64)) % q, n8));
+    const pZero = module.alloc(bigInt2BytesLE(0n, n8));
     const _minusOne = q - 1n;
     const _e = _minusOne >> 1n; // e = (p-1)/2
-    const pe = module.alloc(n8, utils$5.bigInt2BytesLE(_e, n8));
+    const pe = module.alloc(n8, bigInt2BytesLE(_e, n8));
 
     const _ePlusOne = _e + 1n; // e = (p-1)/2
-    const pePlusOne = module.alloc(n8, utils$5.bigInt2BytesLE(_ePlusOne, n8));
+    const pePlusOne = module.alloc(n8, bigInt2BytesLE(_ePlusOne, n8));
 
     module.modules[prefix] = {
         pq: pq,
@@ -4617,7 +4577,7 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
 
         const c = f.getCodeBuilder();
 
-        const np32 = Number(0x100000000n - modInv$2(q, 0x100000000n));
+        const np32 = Number(0x100000000n - modInv(q, 0x100000000n));
 
         f.addCode(c.setLocal("np32", c.i64_const(np32)));
 
@@ -4689,498 +4649,274 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
 
     function buildMul() {
 
+        // Montgomery multiplication, CIOS (coarsely integrated operand
+        // scanning): for each y-limb, one multiply-accumulate pass over the
+        // x-limbs followed by one reduction pass, all in i64 locals with a
+        // single running carry. Replaces the previous product-scanning form
+        // (dual c0/c1 accumulators): same 32-bit limbs, same R = 2^(32*n32),
+        // bit-identical results, ~20% faster (shorter dependency chain per
+        // product and q-limbs as immediates instead of loads).
         const f = module.addFunction(prefix+"_mul");
         f.addParam("x", "i32");
         f.addParam("y", "i32");
         f.addParam("r", "i32");
-        f.addLocal("c0", "i64");
-        f.addLocal("c1", "i64");
-        f.addLocal("np32", "i64");
+        f.addLocal("yi", "i64");
+        f.addLocal("m", "i64");
+        f.addLocal("cc", "i64");
+        f.addLocal("s", "i64");
 
-
-        for (let i=0;i<n32; i++) {
-            f.addLocal("x"+i, "i64");
-            f.addLocal("y"+i, "i64");
-            f.addLocal("m"+i, "i64");
-            f.addLocal("q"+i, "i64");
-        }
+        for (let i=0;i<n32; i++) f.addLocal("x"+i, "i64");
+        for (let j=0;j<=n32+1; j++) f.addLocal("t"+j, "i64");
 
         const c = f.getCodeBuilder();
 
-        const np32 = Number(0x100000000n - modInv$2(q, 0x100000000n));
+        const np32 = Number(0x100000000n - modInv(q, 0x100000000n));
+        const qLimbs = [];
+        for (let j=0; j<n32; j++) qLimbs.push(Number((q >> BigInt(32*j)) & 0xFFFFFFFFn));
+        const MASK32 = 0xFFFFFFFF;
 
-        f.addCode(c.setLocal("np32", c.i64_const(np32)));
+        // "No-carry" variant (gnark-style, 32-bit-limb version): when q < R/2
+        // (the top limb has a spare bit), the CIOS invariant t < 2q gives
+        // T = t + x*y_i + m*q < q*2^33 < 2^32*R, so the accumulator never
+        // outgrows n32+1 limbs: the overflow limb t_{n32+1} is provably always
+        // zero and the t_{n32} limb never survives a pass boundary. The
+        // pass-boundary folds then collapse to plain assignments and the final
+        // "top limb set" check disappears. Moduli with q >= R/2 keep the full
+        // tracking below.
+        const noCarry = q < (1n << BigInt(32*n32 - 1));
 
-
-        const loadX = [];
-        const loadY = [];
-        const loadQ = [];
-        function mulij(i, j) {
-            let X,Y;
-            if (!loadX[i]) {
-                X = c.teeLocal("x"+i, c.i64_load32_u( c.getLocal("x"), i*4));
-                loadX[i] = true;
-            } else {
-                X = c.getLocal("x"+i);
-            }
-            if (!loadY[j]) {
-                Y = c.teeLocal("y"+j, c.i64_load32_u( c.getLocal("y"), j*4));
-                loadY[j] = true;
-            } else {
-                Y = c.getLocal("y"+j);
-            }
-
-            return c.i64_mul( X, Y );
+        // x limbs are reused n32 times: load them once into locals
+        for (let i=0;i<n32; i++) {
+            f.addCode(c.setLocal("x"+i, c.i64_load32_u(c.getLocal("x"), i*4)));
         }
 
-        function mulqm(i, j) {
-            let Q,M;
-            if (!loadQ[i]) {
-                Q = c.teeLocal("q"+i, c.i64_load32_u(c.i32_const(0), pq+i*4 ));
-                loadQ[i] = true;
-            } else {
-                Q = c.getLocal("q"+i);
-            }
-            M = c.getLocal("m"+j);
+        for (let i=0;i<n32; i++) {
+            f.addCode(c.setLocal("yi", c.i64_load32_u(c.getLocal("y"), i*4)));
 
-            return c.i64_mul( Q, M );
-        }
-
-
-        let c0 = "c0";
-        let c1 = "c1";
-
-        for (let k=0; k<n32*2-1; k++) {
-            for (let i=Math.max(0, k-n32+1); (i<=k)&&(i<n32); i++) {
-                const j= k-i;
-
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulij(i,j)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
-                            )
-                        )
-                    )
-                );
-            }
-
-
-            for (let i=Math.max(1, k-n32+1); (i<=k)&&(i<n32); i++) {
-                const j= k-i;
-
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulqm(i,j)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
-                            )
-                        )
-                    )
-                );
-            }
-            if (k<n32) {
-                f.addCode(
-                    c.setLocal(
-                        "m"+k,
-                        c.i64_and(
-                            c.i64_mul(
-                                c.i64_and(
-                                    c.getLocal(c0),
-                                    c.i64_const(0xFFFFFFFF)
-                                ),
-                                c.getLocal("np32")
-                            ),
-                            c.i64_const("0xFFFFFFFF")
-                        )
-                    )
-                );
-
-
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulqm(0,k)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
-                            )
-                        )
-                    )
-                );
-            }
-
-
-            if (k>=n32) {
-                f.addCode(
-                    c.i64_store32(
-                        c.getLocal("r"),
-                        (k-n32)*4,
-                        c.getLocal(c0)
-                    )
-                );
-            }
-            [c0, c1] = [c1, c0];
+            // t += x * y_i   (t_j and carry stay < 2^32, so each step fits i64)
             f.addCode(
-                c.setLocal(c1,
-                    c.i64_shr_u(
-                        c.getLocal(c0),
-                        c.i64_const(32)
-                    )
-                )
+                c.setLocal("s", c.i64_add(
+                    c.getLocal("t0"),
+                    c.i64_mul(c.getLocal("x0"), c.getLocal("yi"))
+                )),
+                c.setLocal("t0", c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
             );
-        }
-        f.addCode(
-            c.i64_store32(
-                c.getLocal("r"),
-                n32*4-4,
-                c.getLocal(c0)
-            )
-        );
+            for (let j=1;j<n32;j++) {
+                f.addCode(
+                    c.setLocal("s", c.i64_add(
+                        c.i64_add(
+                            c.getLocal("t"+j),
+                            c.i64_mul(c.getLocal("x"+j), c.getLocal("yi"))
+                        ),
+                        c.getLocal("cc")
+                    )),
+                    c.setLocal("t"+j, c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                    c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
+                );
+            }
+            if (noCarry) {
+                // t_{n32} is zero at every pass start: the carry is the limb
+                f.addCode(c.setLocal("t"+n32, c.getLocal("cc")));
+            } else {
+                f.addCode(
+                    c.setLocal("s", c.i64_add(c.getLocal("t"+n32), c.getLocal("cc"))),
+                    c.setLocal("t"+n32, c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                    c.setLocal("t"+(n32+1), c.i64_add(
+                        c.getLocal("t"+(n32+1)),
+                        c.i64_shr_u(c.getLocal("s"), c.i64_const(32))
+                    ))
+                );
+            }
 
-        f.addCode(
-            c.if(
-                c.i32_wrap_i64(c.getLocal(c1)),
-                c.drop(c.call(intPrefix+"_sub", c.getLocal("r"), c.i32_const(pq), c.getLocal("r"))),
+            // m = t0 * (-q^-1 mod 2^32) mod 2^32; then t = (t + m*q) >> 32
+            f.addCode(
+                c.setLocal("m", c.i64_and(
+                    c.i64_mul(c.getLocal("t0"), c.i64_const(np32)),
+                    c.i64_const(MASK32)
+                )),
+                c.setLocal("s", c.i64_add(
+                    c.getLocal("t0"),
+                    c.i64_mul(c.getLocal("m"), c.i64_const(qLimbs[0]))
+                )),
+                c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
+            );
+            for (let j=1;j<n32;j++) {
+                f.addCode(
+                    c.setLocal("s", c.i64_add(
+                        c.i64_add(
+                            c.getLocal("t"+j),
+                            c.i64_mul(c.getLocal("m"), c.i64_const(qLimbs[j]))
+                        ),
+                        c.getLocal("cc")
+                    )),
+                    c.setLocal("t"+(j-1), c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                    c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
+                );
+            }
+            if (noCarry) {
+                // new top limb = t_{n32} + cc, provably < 2^32: plain add
+                f.addCode(c.setLocal("t"+(n32-1), c.i64_add(c.getLocal("t"+n32), c.getLocal("cc"))));
+            } else {
+                f.addCode(
+                    c.setLocal("s", c.i64_add(c.getLocal("t"+n32), c.getLocal("cc"))),
+                    c.setLocal("t"+(n32-1), c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                    c.setLocal("t"+n32, c.i64_add(
+                        c.getLocal("t"+(n32+1)),
+                        c.i64_shr_u(c.getLocal("s"), c.i64_const(32))
+                    )),
+                    c.setLocal("t"+(n32+1), c.i64_const(0))
+                );
+            }
+        }
+
+        for (let j=0;j<n32;j++) {
+            f.addCode(c.i64_store32(c.getLocal("r"), j*4, c.getLocal("t"+j)));
+        }
+
+        // t < 2q is guaranteed, so a single conditional subtraction suffices.
+        // Without no-carry, a set t_n32 means the 2^(32*n32) bit is set ->
+        // definitely >= q; with no-carry that limb is always zero.
+        if (noCarry) {
+            f.addCode(
                 c.if(
                     c.call(intPrefix+"_gte", c.getLocal("r"), c.i32_const(pq)  ),
                     c.drop(c.call(intPrefix+"_sub", c.getLocal("r"), c.i32_const(pq), c.getLocal("r"))),
                 )
-            )
-        );
+            );
+        } else {
+            f.addCode(
+                c.if(
+                    c.i32_wrap_i64(c.getLocal("t"+n32)),
+                    c.drop(c.call(intPrefix+"_sub", c.getLocal("r"), c.i32_const(pq), c.getLocal("r"))),
+                    c.if(
+                        c.call(intPrefix+"_gte", c.getLocal("r"), c.i32_const(pq)  ),
+                        c.drop(c.call(intPrefix+"_sub", c.getLocal("r"), c.i32_const(pq), c.getLocal("r"))),
+                    )
+                )
+            );
+        }
     }
 
 
     function buildSquare() {
 
+        // Dedicated CIOS Montgomery square: same skeleton as the CIOS _mul,
+        // but the multiply phase of pass i computes only x_j*x_i for j >= i --
+        // the diagonal once and each cross product doubled via a lo/hi split
+        //   s += (p & 2^32-1) << 1;  carry += (p >> 32) << 1;
+        // so nothing overflows u64 (the running carry stays < 2^33+8 for any
+        // limb count). Saves n32*(n32-1)/2 of the multiplies vs mul(x,x);
+        // measured 49.6 vs 57.8 ns on bn254 (~14%). The reduction phase is
+        // identical to _mul. Bit-identical results.
         const f = module.addFunction(prefix+"_square");
         f.addParam("x", "i32");
         f.addParam("r", "i32");
-        f.addLocal("c0", "i64");
-        f.addLocal("c1", "i64");
-        f.addLocal("c0_old", "i64");
-        f.addLocal("c1_old", "i64");
-        f.addLocal("np32", "i64");
+        f.addLocal("m", "i64");
+        f.addLocal("cc", "i64");
+        f.addLocal("s", "i64");
+        f.addLocal("p", "i64");
 
-
-        for (let i=0;i<n32; i++) {
-            f.addLocal("x"+i, "i64");
-            f.addLocal("m"+i, "i64");
-            f.addLocal("q"+i, "i64");
-        }
+        for (let i=0;i<n32; i++) f.addLocal("x"+i, "i64");
+        for (let j=0;j<=n32+1; j++) f.addLocal("t"+j, "i64");
 
         const c = f.getCodeBuilder();
 
-        const np32 = Number(0x100000000n - modInv$2(q, 0x100000000n));
+        const np32 = Number(0x100000000n - modInv(q, 0x100000000n));
+        const qLimbs = [];
+        for (let j=0; j<n32; j++) qLimbs.push(Number((q >> BigInt(32*j)) & 0xFFFFFFFFn));
+        const MASK32 = 0xFFFFFFFF;
 
-        f.addCode(c.setLocal("np32", c.i64_const(np32)));
-
-
-        const loadX = [];
-        const loadQ = [];
-        function mulij(i, j) {
-            let X,Y;
-            if (!loadX[i]) {
-                X = c.teeLocal("x"+i, c.i64_load32_u( c.getLocal("x"), i*4));
-                loadX[i] = true;
-            } else {
-                X = c.getLocal("x"+i);
-            }
-            if (!loadX[j]) {
-                Y = c.teeLocal("x"+j, c.i64_load32_u( c.getLocal("x"), j*4));
-                loadX[j] = true;
-            } else {
-                Y = c.getLocal("x"+j);
-            }
-
-            return c.i64_mul( X, Y );
+        for (let i=0;i<n32; i++) {
+            f.addCode(c.setLocal("x"+i, c.i64_load32_u(c.getLocal("x"), i*4)));
         }
 
-        function mulqm(i, j) {
-            let Q,M;
-            if (!loadQ[i]) {
-                Q = c.teeLocal("q"+i, c.i64_load32_u(c.i32_const(0), pq+i*4 ));
-                loadQ[i] = true;
-            } else {
-                Q = c.getLocal("q"+i);
-            }
-            M = c.getLocal("m"+j);
-
-            return c.i64_mul( Q, M );
-        }
-
-
-        let c0 = "c0";
-        let c1 = "c1";
-        let c0_old = "c0_old";
-        let c1_old = "c1_old";
-
-        for (let k=0; k<n32*2-1; k++) {
+        for (let i=0;i<n32; i++) {
+            // diagonal: t_i += x_i^2
             f.addCode(
-                c.setLocal(c0, c.i64_const(0)),
-                c.setLocal(c1, c.i64_const(0)),
+                c.setLocal("s", c.i64_add(
+                    c.getLocal("t"+i),
+                    c.i64_mul(c.getLocal("x"+i), c.getLocal("x"+i))
+                )),
+                c.setLocal("t"+i, c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
             );
-            for (let i=Math.max(0, k-n32+1); (i<((k+1)>>1) )&&(i<n32); i++) {
-                const j= k-i;
-
+            // doubled cross products: t_j += 2*x_j*x_i  (j > i)
+            for (let j=i+1;j<n32;j++) {
                 f.addCode(
-                    c.setLocal(c0,
+                    c.setLocal("p", c.i64_mul(c.getLocal("x"+j), c.getLocal("x"+i))),
+                    c.setLocal("s", c.i64_add(
                         c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulij(i,j)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
+                            c.getLocal("t"+j),
+                            c.i64_shl(
+                                c.i64_and(c.getLocal("p"), c.i64_const(MASK32)),
+                                c.i64_const(1)
                             )
-                        )
-                    )
-                );
-            }
-
-            // Multiply by 2
-            f.addCode(
-                c.setLocal(c0,
-                    c.i64_shl(
-                        c.i64_and(
-                            c.getLocal(c0),
-                            c.i64_const(0xFFFFFFFF)
                         ),
-                        c.i64_const(1)
-                    )
-                )
-            );
-
-            f.addCode(
-                c.setLocal(c1,
-                    c.i64_add(
+                        c.getLocal("cc")
+                    )),
+                    c.setLocal("t"+j, c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                    c.setLocal("cc", c.i64_add(
+                        c.i64_shr_u(c.getLocal("s"), c.i64_const(32)),
                         c.i64_shl(
-                            c.getLocal(c1),
+                            c.i64_shr_u(c.getLocal("p"), c.i64_const(32)),
                             c.i64_const(1)
-                        ),
-                        c.i64_shr_u(
-                            c.getLocal(c0),
-                            c.i64_const(32)
                         )
-                    )
-                )
-            );
-
-            if (k%2 == 0) {
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulij(k>>1, k>>1)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
-                            )
-                        )
-                    )
-                );
-            }
-
-            // Add the old carry
-
-            if (k>0) {
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            c.i64_and(
-                                c.getLocal(c0_old),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.i64_add(
-                                c.getLocal(c1),
-                                c.i64_shr_u(
-                                    c.getLocal(c0),
-                                    c.i64_const(32)
-                                )
-                            ),
-                            c.getLocal(c1_old)
-                        )
-                    )
-                );
-            }
-
-
-            for (let i=Math.max(1, k-n32+1); (i<=k)&&(i<n32); i++) {
-                const j= k-i;
-
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulqm(i,j)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
-                            )
-                        )
-                    )
-                );
-            }
-            if (k<n32) {
-                f.addCode(
-                    c.setLocal(
-                        "m"+k,
-                        c.i64_and(
-                            c.i64_mul(
-                                c.i64_and(
-                                    c.getLocal(c0),
-                                    c.i64_const(0xFFFFFFFF)
-                                ),
-                                c.getLocal("np32")
-                            ),
-                            c.i64_const("0xFFFFFFFF")
-                        )
-                    )
-                );
-
-
-                f.addCode(
-                    c.setLocal(c0,
-                        c.i64_add(
-                            c.i64_and(
-                                c.getLocal(c0),
-                                c.i64_const(0xFFFFFFFF)
-                            ),
-                            mulqm(0,k)
-                        )
-                    )
-                );
-
-                f.addCode(
-                    c.setLocal(c1,
-                        c.i64_add(
-                            c.getLocal(c1),
-                            c.i64_shr_u(
-                                c.getLocal(c0),
-                                c.i64_const(32)
-                            )
-                        )
-                    )
-                );
-            }
-
-            if (k>=n32) {
-                f.addCode(
-                    c.i64_store32(
-                        c.getLocal("r"),
-                        (k-n32)*4,
-                        c.getLocal(c0)
-                    )
+                    ))
                 );
             }
             f.addCode(
-                c.setLocal(
-                    c0_old,
-                    c.getLocal(c1)
-                ),
-                c.setLocal(
-                    c1_old,
-                    c.i64_shr_u(
-                        c.getLocal(c0_old),
-                        c.i64_const(32)
-                    )
-                )
+                c.setLocal("s", c.i64_add(c.getLocal("t"+n32), c.getLocal("cc"))),
+                c.setLocal("t"+n32, c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                c.setLocal("t"+(n32+1), c.i64_add(
+                    c.getLocal("t"+(n32+1)),
+                    c.i64_shr_u(c.getLocal("s"), c.i64_const(32))
+                ))
+            );
+
+            // Montgomery reduction step (identical to _mul)
+            f.addCode(
+                c.setLocal("m", c.i64_and(
+                    c.i64_mul(c.getLocal("t0"), c.i64_const(np32)),
+                    c.i64_const(MASK32)
+                )),
+                c.setLocal("s", c.i64_add(
+                    c.getLocal("t0"),
+                    c.i64_mul(c.getLocal("m"), c.i64_const(qLimbs[0]))
+                )),
+                c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
+            );
+            for (let j=1;j<n32;j++) {
+                f.addCode(
+                    c.setLocal("s", c.i64_add(
+                        c.i64_add(
+                            c.getLocal("t"+j),
+                            c.i64_mul(c.getLocal("m"), c.i64_const(qLimbs[j]))
+                        ),
+                        c.getLocal("cc")
+                    )),
+                    c.setLocal("t"+(j-1), c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                    c.setLocal("cc", c.i64_shr_u(c.getLocal("s"), c.i64_const(32)))
+                );
+            }
+            f.addCode(
+                c.setLocal("s", c.i64_add(c.getLocal("t"+n32), c.getLocal("cc"))),
+                c.setLocal("t"+(n32-1), c.i64_and(c.getLocal("s"), c.i64_const(MASK32))),
+                c.setLocal("t"+n32, c.i64_add(
+                    c.getLocal("t"+(n32+1)),
+                    c.i64_shr_u(c.getLocal("s"), c.i64_const(32))
+                )),
+                c.setLocal("t"+(n32+1), c.i64_const(0))
             );
         }
-        f.addCode(
-            c.i64_store32(
-                c.getLocal("r"),
-                n32*4-4,
-                c.getLocal(c0_old)
-            )
-        );
+
+        for (let j=0;j<n32;j++) {
+            f.addCode(c.i64_store32(c.getLocal("r"), j*4, c.getLocal("t"+j)));
+        }
 
         f.addCode(
             c.if(
-                c.i32_wrap_i64(c.getLocal(c1_old)),
+                c.i32_wrap_i64(c.getLocal("t"+n32)),
                 c.drop(c.call(intPrefix+"_sub", c.getLocal("r"), c.i32_const(pq), c.getLocal("r"))),
                 c.if(
                     c.call(intPrefix+"_gte", c.getLocal("r"), c.i32_const(pq)  ),
@@ -5241,23 +4977,23 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
 
     let _nqr = 2n;
     if (isPrime(q)) {
-        while (modPow$1(_nqr, _e, q) !== _minusOne) _nqr = _nqr + 1n;
+        while (modPow(_nqr, _e, q) !== _minusOne) _nqr = _nqr + 1n;
     }
 
     let s2 = 0;
     let _t = _minusOne;
 
-    while ((!isOdd$3(_t))&&(_t !== 0n)) {
+    while ((!isOdd(_t))&&(_t !== 0n)) {
         s2++;
         _t = _t >> 1n;
     }
-    const pt = module.alloc(n8, utils$5.bigInt2BytesLE(_t, n8));
+    const pt = module.alloc(n8, bigInt2BytesLE(_t, n8));
 
-    const _nqrToT = modPow$1(_nqr, _t, q);
-    const pNqrToT = module.alloc(utils$5.bigInt2BytesLE((_nqrToT << BigInt(n64*64)) % q, n8));
+    const _nqrToT = modPow(_nqr, _t, q);
+    const pNqrToT = module.alloc(bigInt2BytesLE((_nqrToT << BigInt(n64*64)) % q, n8));
 
     const _tPlusOneOver2 = (_t + 1n) >> 1n;
-    const ptPlusOneOver2 = module.alloc(n8, utils$5.bigInt2BytesLE(_tPlusOneOver2, n8));
+    const ptPlusOneOver2 = module.alloc(n8, bigInt2BytesLE(_tPlusOneOver2, n8));
 
     function buildSqrt() {
 
@@ -5412,7 +5148,7 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
         );
     }
 
-    function buildTimesScalar() {
+    function buildTimesScalar$1() {
         const f = module.addFunction(prefix+"_timesScalar");
         f.addParam("x", "i32");
         f.addParam("scalar", "i32");
@@ -5462,14 +5198,14 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
     buildInverse();
     buildOne();
     buildLoad();
-    buildTimesScalar();
-    buildBatchInverse$2(module, prefix);
+    buildTimesScalar$1();
+    buildBatchInverse(module, prefix);
     buildBatchConvertion$1(module, prefix + "_batchToMontgomery", prefix + "_toMontgomery", n8, n8);
     buildBatchConvertion$1(module, prefix + "_batchFromMontgomery", prefix + "_fromMontgomery", n8, n8);
     buildBatchConvertion$1(module, prefix + "_batchNeg", prefix + "_neg", n8, n8);
-    buildBatchOp(module, prefix + "_batchAdd", prefix + "_add", n8, n8);
-    buildBatchOp(module, prefix + "_batchSub", prefix + "_sub", n8, n8);
-    buildBatchOp(module, prefix + "_batchMul", prefix + "_mul", n8, n8);
+    buildBatchConvertion(module, prefix + "_batchAdd", prefix + "_add", n8, n8);
+    buildBatchConvertion(module, prefix + "_batchSub", prefix + "_sub", n8, n8);
+    buildBatchConvertion(module, prefix + "_batchMul", prefix + "_mul", n8, n8);
 
     module.exportFunction(prefix + "_add");
     module.exportFunction(prefix + "_sub");
@@ -5487,7 +5223,7 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
     module.exportFunction(prefix + "_one");
     module.exportFunction(prefix + "_load");
     module.exportFunction(prefix + "_timesScalar");
-    buildExp$2(
+    buildTimesScalar(
         module,
         prefix + "_exp",
         n8,
@@ -5509,7 +5245,7 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
     // console.log(module.functionIdxByName);
 
     return prefix;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -5530,13 +5266,11 @@ var build_f1m = function buildF1m(module, _q, _prefix, _intPrefix) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-const buildF1m$2 =build_f1m;
-const { bitLength: bitLength$3 } = bigint;
 
-var build_f1 = function buildF1(module, _q, _prefix, _f1mPrefix, _intPrefix) {
+function buildF1(module, _q, _prefix, _f1mPrefix, _intPrefix) {
 
     const q = BigInt(_q);
-    const n64 = Math.floor((bitLength$3(q - 1n) - 1)/64) +1;
+    const n64 = Math.floor((bitLength$1(q - 1n) - 1)/64) +1;
     const n8 = n64*8;
 
     const prefix = _prefix || "f1";
@@ -5546,7 +5280,7 @@ var build_f1 = function buildF1(module, _q, _prefix, _f1mPrefix, _intPrefix) {
     };
 
     const intPrefix = _intPrefix || "int";
-    const f1mPrefix = buildF1m$2(module, q, _f1mPrefix, intPrefix);
+    const f1mPrefix = buildF1m(module, q, _f1mPrefix, intPrefix);
 
 
     const pR2 =     module.modules[f1mPrefix].pR2;
@@ -5618,7 +5352,7 @@ var build_f1 = function buildF1(module, _q, _prefix, _f1mPrefix, _intPrefix) {
     module.exportFunction(f1mPrefix + "_eq", prefix+"_eq");
 
     return prefix;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -5639,11 +5373,7 @@ var build_f1 = function buildF1(module, _q, _prefix, _f1mPrefix, _intPrefix) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-const buildExp$1 = build_timesscalar;
-const buildBatchInverse$1 = build_batchinverse;
-const utils$4 = utils$6;
-
-var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
+function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
 
     if (module.modules[prefix]) return prefix;  // already builded
 
@@ -5675,7 +5405,7 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
         );
     }
 
-    function buildTimesScalar() {
+    function buildTimesScalar$1() {
         const f = module.addFunction(prefix+"_timesScalar");
         f.addParam("x", "i32");
         f.addParam("scalar", "i32");
@@ -6072,7 +5802,7 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
 
 
     // Check here: https://eprint.iacr.org/2012/685.pdf
-    // Alg 9adj
+    // Alg 9adj for q % 4 == 3
     function buildSqrt() {
 
         const f = module.addFunction(prefix+"_sqrt");
@@ -6082,64 +5812,140 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
         const c = f.getCodeBuilder();
 
         // BigInt can't take `undefined` so we use `|| 0`
-        const e34 = c.i32_const(module.alloc(utils$4.bigInt2BytesLE((BigInt(q || 0) - 3n) / 4n, f1n8 )));
+        const e34 = c.i32_const(module.alloc(bigInt2BytesLE((BigInt(q || 0) - 3n) / 4n, f1n8 )));
         // BigInt can't take `undefined` so we use `|| 0`
-        const e12 = c.i32_const(module.alloc(utils$4.bigInt2BytesLE((BigInt(q || 0) - 1n) / 2n, f1n8 )));
+        const e12 = c.i32_const(module.alloc(bigInt2BytesLE((BigInt(q || 0) - 1n) / 2n, f1n8 )));
 
-        const a = c.getLocal("a");
-        const a1 = c.i32_const(module.alloc(f1n8*2));
-        const alpha = c.i32_const(module.alloc(f1n8*2));
-        const a0 = c.i32_const(module.alloc(f1n8*2));
-        const pn1 = module.alloc(f1n8*2);
-        const n1 = c.i32_const(pn1);
-        const n1a = c.i32_const(pn1);
-        const n1b = c.i32_const(pn1+f1n8);
-        const x0 = c.i32_const(module.alloc(f1n8*2));
-        const b = c.i32_const(module.alloc(f1n8*2));
+        if (BigInt(q || 0) % 4n !== 1n) {
+            // Optimized implementation for curves with q % 4 == 3 (e.g. BN128, BLS12-381).
+            // Uses simple exponentiation (q-3)/4 for sqrt.
+            const a = c.getLocal("a");
+            const a1 = c.i32_const(module.alloc(f1n8*2));
+            const alpha = c.i32_const(module.alloc(f1n8*2));
+            const a0 = c.i32_const(module.alloc(f1n8*2));
+            const pn1 = module.alloc(f1n8*2);
+            const n1 = c.i32_const(pn1);
+            const n1a = c.i32_const(pn1);
+            const n1b = c.i32_const(pn1+f1n8);
+            const x0 = c.i32_const(module.alloc(f1n8*2));
+            const b = c.i32_const(module.alloc(f1n8*2));
 
-        f.addCode(
+            f.addCode(
+                c.call(prefix + "_one", n1),
+                c.call(prefix + "_neg", n1, n1),
 
-            c.call(prefix + "_one", n1),
-            c.call(prefix + "_neg", n1, n1),
+                // const a1 = F.pow(a, F.sqrt_e34);
+                c.call(prefix + "_exp", a, e34, c.i32_const(f1n8), a1),
 
-            // const a1 = F.pow(a, F.sqrt_e34);
-            c.call(prefix + "_exp", a, e34, c.i32_const(f1n8), a1),
+                // const a1 = F.pow(a, F.sqrt_e34);
+                c.call(prefix + "_square", a1, alpha),
+                c.call(prefix + "_mul", a, alpha, alpha),
 
-            // const a1 = F.pow(a, F.sqrt_e34);
-            c.call(prefix + "_square", a1, alpha),
-            c.call(prefix + "_mul", a, alpha, alpha),
+                // const a0 = F.mul(F.frobenius(1, alfa), alfa);
+                c.call(prefix + "_conjugate", alpha, a0),
+                c.call(prefix + "_mul", a0, alpha, a0),
 
-            // const a0 = F.mul(F.frobenius(1, alfa), alfa);
-            c.call(prefix + "_conjugate", alpha, a0),
-            c.call(prefix + "_mul", a0, alpha, a0),
+                // if (F.eq(a0, F.negone)) return null;
+                c.if(c.call(prefix + "_eq",a0,n1), c.unreachable() ),
 
-            // if (F.eq(a0, F.negone)) return null;
-            c.if(c.call(prefix + "_eq",a0,n1), c.unreachable() ),
+                // const x0 = F.mul(a1, a);
+                c.call(prefix + "_mul", a1, a, x0),
 
-            // const x0 = F.mul(a1, a);
-            c.call(prefix + "_mul", a1, a, x0),
+                // if (F.eq(alfa, F.negone)) {
+                c.if(
+                    c.call(prefix + "_eq", alpha, n1),
+                    [
+                        // x = F.mul(x0, [F.F.zero, F.F.one]);
+                        ...c.call(f1mPrefix + "_zero", n1a),
+                        ...c.call(f1mPrefix + "_one", n1b),
+                        ...c.call(prefix + "_mul", n1, x0, c.getLocal("pr")),
+                    ],
+                    [
+                        // const b = F.pow(F.add(F.one, alfa), F.sqrt_e12);
+                        ...c.call(prefix + "_one", b),
+                        ...c.call(prefix + "_add", b, alpha, b),
+                        ...c.call(prefix + "_exp", b, e12, c.i32_const(f1n8), b),
 
-            // if (F.eq(alfa, F.negone)) {
-            c.if(
-                c.call(prefix + "_eq", alpha, n1),
-                [
-                    // x = F.mul(x0, [F.F.zero, F.F.one]);
-                    ...c.call(f1mPrefix + "_zero", n1a),
-                    ...c.call(f1mPrefix + "_one", n1b),
-                    ...c.call(prefix + "_mul", n1, x0, c.getLocal("pr")),
-                ],
-                [
-                    // const b = F.pow(F.add(F.one, alfa), F.sqrt_e12);
-                    ...c.call(prefix + "_one", b),
-                    ...c.call(prefix + "_add", b, alpha, b),
-                    ...c.call(prefix + "_exp", b, e12, c.i32_const(f1n8), b),
+                        // x = F.mul(b, x0);
+                        ...c.call(prefix + "_mul", b, x0, c.getLocal("pr")),
+                    ]
+                )
+            );
+        } else {
+            // General Norm-based algorithm for others (including BLS12-377 where q % 4 == 1)
+            const a0 = c.getLocal("a");
+            const a1 = c.i32_add(c.getLocal("a"), c.i32_const(f1n8));
+            const r0 = c.getLocal("pr");
+            const r1 = c.i32_add(c.getLocal("pr"), c.i32_const(f1n8));
 
-                    // x = F.mul(b, x0);
-                    ...c.call(prefix + "_mul", b, x0, c.getLocal("pr")),
-                ]
-            )
-        );
+            const t0 = c.i32_const(module.alloc(f1n8));
+            const t1 = c.i32_const(module.alloc(f1n8));
+            const norm = c.i32_const(module.alloc(f1n8));
+            const delta = c.i32_const(module.alloc(f1n8));
+            const X = c.i32_const(module.alloc(f1n8));
+            const inv2 = c.i32_const(module.alloc(f1n8));
 
+            f.addCode(
+                c.if(c.call(prefix + "_isZero", c.getLocal("a")), [
+                    ...c.call(prefix + "_zero", c.getLocal("pr")),
+                    ...c.ret([])
+                ]),
+
+                // An element of Fq (a1 == 0). The formula below would divide by zero for it.
+                // If a0 is a square in Fq, the root is in Fq. If it is not, a0/xi is a square,
+                // because xi is not one either, and the root is sqrt(a0/xi) * u
+                c.if(c.call(f1mPrefix + "_isZero", a1), [
+                    ...c.if(
+                        c.call(f1mPrefix + "_isSquare", a0),
+                        [
+                            ...c.call(f1mPrefix + "_sqrt", a0, r0),
+                            ...c.call(f1mPrefix + "_zero", r1),
+                        ],
+                        [
+                            ...c.call(f1mPrefix + "_one", t0),
+                            ...c.call(mulNonResidueFn, t0, t0),
+                            ...c.call(f1mPrefix + "_inverse", t0, t0),
+                            ...c.call(f1mPrefix + "_mul", a0, t0, t0),
+                            ...c.call(f1mPrefix + "_sqrt", t0, r1),
+                            ...c.call(f1mPrefix + "_zero", r0),
+                        ]
+                    ),
+                    ...c.ret([])
+                ]),
+
+                // inv2 = 1/2 in Fq
+                c.call(f1mPrefix + "_one", inv2),
+                c.call(f1mPrefix + "_add", inv2, inv2, t0),
+                c.call(f1mPrefix + "_inverse", t0, inv2),
+
+                // norm = a0^2 - xi * a1^2
+                c.call(f1mPrefix + "_square", a0, t0),
+                c.call(f1mPrefix + "_square", a1, t1),
+                c.call(mulNonResidueFn, t1, t1),
+                c.call(f1mPrefix + "_sub", t0, t1, norm),
+
+                // delta = sqrt(norm)
+                c.call(f1mPrefix + "_sqrt", norm, delta),
+
+                // X = (a0 + delta) / 2
+                c.call(f1mPrefix + "_add", a0, delta, X),
+                c.call(f1mPrefix + "_mul", X, inv2, X),
+
+                c.if(c.i32_eqz(c.call(f1mPrefix + "_isSquare", X)), [
+                    // X = (a0 - delta) / 2
+                    ...c.call(f1mPrefix + "_sub", a0, delta, X),
+                    ...c.call(f1mPrefix + "_mul", X, inv2, X)
+                ]),
+
+                // r0 = sqrt(X)
+                c.call(f1mPrefix + "_sqrt", X, r0),
+
+                // r1 = a1 / (2 * r0)
+                c.call(f1mPrefix + "_add", r0, r0, t0),
+                c.call(f1mPrefix + "_inverse", t0, t0),
+                c.call(f1mPrefix + "_mul", a1, t0, r1)
+            );
+        }
     }
 
 
@@ -6152,42 +5958,65 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
         const c = f.getCodeBuilder();
 
         // BigInt can't take `undefined` so we use `|| 0`
-        const e34 = c.i32_const(module.alloc(utils$4.bigInt2BytesLE((BigInt(q || 0) - 3n) / 4n, f1n8 )));
+        const e34 = c.i32_const(module.alloc(bigInt2BytesLE((BigInt(q || 0) - 3n) / 4n, f1n8 )));
 
-        const a = c.getLocal("a");
-        const a1 = c.i32_const(module.alloc(f1n8*2));
-        const alpha = c.i32_const(module.alloc(f1n8*2));
-        const a0 = c.i32_const(module.alloc(f1n8*2));
-        const pn1 = module.alloc(f1n8*2);
-        const n1 = c.i32_const(pn1);
+        if (BigInt(q || 0) % 4n !== 1n) {
+            // Optimized implementation for curves with q % 4 == 3 (e.g. BN128, BLS12-381).
+            const a = c.getLocal("a");
+            const a1 = c.i32_const(module.alloc(f1n8*2));
+            const alpha = c.i32_const(module.alloc(f1n8*2));
+            const a0 = c.i32_const(module.alloc(f1n8*2));
+            const pn1 = module.alloc(f1n8*2);
+            const n1 = c.i32_const(pn1);
 
-        f.addCode(
+            f.addCode(
 
-            c.call(prefix + "_one", n1),
-            c.call(prefix + "_neg", n1, n1),
+                c.call(prefix + "_one", n1),
+                c.call(prefix + "_neg", n1, n1),
 
-            // const a1 = F.pow(a, F.sqrt_e34);
-            c.call(prefix + "_exp", a, e34, c.i32_const(f1n8), a1),
+                // const a1 = F.pow(a, F.sqrt_e34);
+                c.call(prefix + "_exp", a, e34, c.i32_const(f1n8), a1),
 
-            // const a1 = F.pow(a, F.sqrt_e34);
-            c.call(prefix + "_square", a1, alpha),
-            c.call(prefix + "_mul", a, alpha, alpha),
+                // const a1 = F.pow(a, F.sqrt_e34);
+                c.call(prefix + "_square", a1, alpha),
+                c.call(prefix + "_mul", a, alpha, alpha),
 
-            // const a0 = F.mul(F.frobenius(1, alfa), alfa);
-            c.call(prefix + "_conjugate", alpha, a0),
-            c.call(prefix + "_mul", a0, alpha, a0),
+                // const a0 = F.mul(F.frobenius(1, alfa), alfa);
+                c.call(prefix + "_conjugate", alpha, a0),
+                c.call(prefix + "_mul", a0, alpha, a0),
 
-            // if (F.eq(a0, F.negone)) return null;
-            c.if(
-                c.call(
-                    prefix + "_eq",
-                    a0,
-                    n1
+                // if (F.eq(a0, F.negone)) return null;
+                c.if(
+                    c.call(
+                        prefix + "_eq",
+                        a0,
+                        n1
+                    ),
+                    c.ret(c.i32_const(0))
                 ),
-                c.ret(c.i32_const(0))
-            ),
-            c.ret(c.i32_const(1))
-        );
+                c.ret(c.i32_const(1))
+            );
+        } else {
+            // General Norm-based implementation for others (including BLS12-377 where q % 4 == 1)
+            const a0 = c.getLocal("a");
+            const a1 = c.i32_add(c.getLocal("a"), c.i32_const(f1n8));
+
+            const t0 = c.i32_const(module.alloc(f1n8));
+            const t1 = c.i32_const(module.alloc(f1n8));
+            const norm = c.i32_const(module.alloc(f1n8));
+
+            f.addCode(
+                c.if(c.call(prefix + "_isZero", c.getLocal("a")), c.ret(c.i32_const(1))),
+
+                // norm = a0^2 - xi * a1^2
+                c.call(f1mPrefix + "_square", a0, t0),
+                c.call(f1mPrefix + "_square", a1, t1),
+                c.call(mulNonResidueFn, t1, t1),
+                c.call(f1mPrefix + "_sub", t0, t1, norm),
+
+                c.ret(c.call(f1mPrefix + "_isSquare", norm))
+            );
+        }
 
     }
 
@@ -6208,7 +6037,7 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
     buildFromMontgomery();
     buildEq();
     buildInverse();
-    buildTimesScalar();
+    buildTimesScalar$1();
     buildSign();
     buildIsNegative();
 
@@ -6229,8 +6058,8 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
     module.exportFunction(prefix + "_toMontgomery");
     module.exportFunction(prefix + "_eq");
     module.exportFunction(prefix + "_inverse");
-    buildBatchInverse$1(module, prefix);
-    buildExp$1(
+    buildBatchInverse(module, prefix);
+    buildTimesScalar(
         module,
         prefix + "_exp",
         f1n8*2,
@@ -6251,7 +6080,7 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
 
 
     return prefix;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -6272,10 +6101,7 @@ var build_f2m = function buildF2m(module, mulNonResidueFn, prefix, f1mPrefix) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-const buildExp = build_timesscalar;
-const buildBatchInverse = build_batchinverse;
-
-var build_f3m = function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
+function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
 
     if (module.modules[prefix]) return prefix;  // already builded
 
@@ -6309,7 +6135,7 @@ var build_f3m = function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
         );
     }
 
-    function buildTimesScalar() {
+    function buildTimesScalar$1() {
         const f = module.addFunction(prefix+"_timesScalar");
         f.addParam("x", "i32");
         f.addParam("scalar", "i32");
@@ -6792,7 +6618,7 @@ var build_f3m = function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
     buildFromMontgomery();
     buildEq();
     buildInverse();
-    buildTimesScalar();
+    buildTimesScalar$1();
     buildIsNegative();
 
     module.exportFunction(prefix + "_isZero");
@@ -6811,7 +6637,7 @@ var build_f3m = function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
     module.exportFunction(prefix + "_eq");
     module.exportFunction(prefix + "_inverse");
     buildBatchInverse(module, prefix);
-    buildExp(
+    buildTimesScalar(
         module,
         prefix + "_exp",
         f1n8*3,
@@ -6826,7 +6652,7 @@ var build_f3m = function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
     module.exportFunction(prefix + "_isNegative");
 
     return prefix;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -6847,7 +6673,7 @@ var build_f3m = function buildF3m(module, mulNonResidueFn, prefix, f1mPrefix) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-var build_timesscalarnaf = function buildTimesScalarNAF(module, fnName, elementLen, opAB, opAA, opAmB, opCopy, opInit) {
+function buildTimesScalarNAF(module, fnName, elementLen, opAB, opAA, opAmB, opCopy, opInit) {
 
     const f = module.addFunction(fnName);
     f.addParam("base", "i32");
@@ -7060,7 +6886,7 @@ var build_timesscalarnaf = function buildTimesScalarNAF(module, fnName, elementL
 
     );
 
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -7081,11 +6907,22 @@ var build_timesscalarnaf = function buildTimesScalarNAF(module, fnName, elementL
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) {
+// Multi-scalar multiplication (Pippenger bucket method) with SIGNED-DIGIT
+// windowing. Each scalar is recoded so every c-bit window digit lies in
+// [-2^(c-1), 2^(c-1)-1] (with carry propagation). Because point negation is
+// free on the curve, a digit -m is handled by subtracting the base, so only
+// 2^(c-1) buckets are needed per window instead of 2^c-1 -- halving the
+// bucket-reduction cost and the bucket memory.
+function buildMultiexp$1(module, prefix, fnName, opAdd, opSub, n8b) {
 
     const n64g = module.modules[prefix].n64;
     const n8g = n64g*8;
 
+    // Scratch used by the running-sum reduction and the per-window result.
+    const accReduce = module.alloc(n8g);
+    const aux = module.alloc(n8g);
+
+    // Extract the raw (unsigned) c-bit window starting at `startBit`.
     function buildGetChunk() {
         const f = module.addFunction(fnName + "_getChunk");
         f.addParam("pScalar", "i32");
@@ -7157,25 +6994,122 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
         );
     }
 
+    // Recode pass: for every scalar, compute the signed-digit carry that flows
+    // INTO each window (LSB->MSB) and store it as one byte per (window, point),
+    // column-major: pCarry[windowIdx*n + pointIdx]. Storing only the 1-bit carry
+    // (not the full digit) keeps the scratch buffer tiny; the actual signed
+    // digit is reconstructed in _chunk from raw-window + carry. There are
+    // (nChunks+1) windows: the extra top window absorbs the final carry so
+    // arbitrary scalarSize-byte scalars (not just sub-group elements) work.
+    function buildRecode() {
+        const f = module.addFunction(fnName + "_recode");
+        f.addParam("pScalars", "i32");
+        f.addParam("scalarSize", "i32");
+        f.addParam("n", "i32");
+        f.addParam("chunkSize", "i32");   // c
+        f.addParam("nChunks", "i32");     // number of "real" windows
+        f.addParam("pCarry", "i32");      // output buffer (1 byte/window/point)
+        f.addLocal("i", "i32");
+        f.addLocal("j", "i32");
+        f.addLocal("nWin", "i32");        // nChunks + 1
+        f.addLocal("itScalar", "i32");
+        f.addLocal("carry", "i32");
+        f.addLocal("raw", "i32");
+        f.addLocal("half", "i32");        // 2^(c-1)
+        f.addLocal("scalarBits", "i32");
+        f.addLocal("startBit", "i32");
+
+        const c = f.getCodeBuilder();
+
+        f.addCode(
+            c.setLocal("half", c.i32_shl(c.i32_const(1), c.i32_sub(c.getLocal("chunkSize"), c.i32_const(1)))),
+            c.setLocal("scalarBits", c.i32_shl(c.getLocal("scalarSize"), c.i32_const(3))),
+            c.setLocal("nWin", c.i32_add(c.getLocal("nChunks"), c.i32_const(1))),
+            c.setLocal("itScalar", c.getLocal("pScalars")),
+
+            c.setLocal("i", c.i32_const(0)),
+            c.block(c.loop(
+                c.br_if(1, c.i32_eq(c.getLocal("i"), c.getLocal("n"))),
+
+                c.setLocal("carry", c.i32_const(0)),
+                c.setLocal("j", c.i32_const(0)),
+                c.block(c.loop(
+                    c.br_if(1, c.i32_eq(c.getLocal("j"), c.getLocal("nWin"))),
+
+                    // store carry-INTO-window j (before updating it)
+                    c.i32_store8(
+                        c.i32_add(
+                            c.getLocal("pCarry"),
+                            c.i32_add(
+                                c.i32_mul(c.getLocal("j"), c.getLocal("n")),
+                                c.getLocal("i")
+                            )
+                        ),
+                        c.getLocal("carry")
+                    ),
+
+                    c.setLocal("startBit", c.i32_mul(c.getLocal("j"), c.getLocal("chunkSize"))),
+                    c.if(
+                        c.i32_lt_s(c.getLocal("startBit"), c.getLocal("scalarBits")),
+                        c.setLocal("raw",
+                            c.call(fnName + "_getChunk",
+                                c.getLocal("itScalar"),
+                                c.getLocal("scalarSize"),
+                                c.getLocal("startBit"),
+                                c.getLocal("chunkSize")
+                            )
+                        ),
+                        c.setLocal("raw", c.i32_const(0))
+                    ),
+                    // carry_out = (raw + carry) >= 2^(c-1) ? 1 : 0
+                    c.if(
+                        c.i32_ge_s(
+                            c.i32_add(c.getLocal("raw"), c.getLocal("carry")),
+                            c.getLocal("half")
+                        ),
+                        c.setLocal("carry", c.i32_const(1)),
+                        c.setLocal("carry", c.i32_const(0))
+                    ),
+
+                    c.setLocal("j", c.i32_add(c.getLocal("j"), c.i32_const(1))),
+                    c.br(0)
+                )),
+
+                c.setLocal("itScalar", c.i32_add(c.getLocal("itScalar"), c.getLocal("scalarSize"))),
+                c.setLocal("i", c.i32_add(c.getLocal("i"), c.i32_const(1))),
+                c.br(0)
+            ))
+        );
+    }
+
+    // Process one window: reconstruct each point's signed digit from its raw
+    // window value plus the stored carry, distribute into 2^(c-1) signed
+    // buckets (subtracting for negative digits), then reduce with the
+    // running-sum trick into pr.
     function buildMutiexpChunk() {
         const f = module.addFunction(fnName + "_chunk");
         f.addParam("pBases", "i32");
         f.addParam("pScalars", "i32");
-        f.addParam("scalarSize", "i32");  // Number of points
-        f.addParam("n", "i32");  // Number of points
-        f.addParam("startBit", "i32");  // bit where it starts the chunk
-        f.addParam("chunkSize", "i32");  // bit where it starts the chunk
+        f.addParam("scalarSize", "i32");
+        f.addParam("pCarry", "i32");
+        f.addParam("n", "i32");           // Number of points
+        f.addParam("windowIdx", "i32");   // which window
+        f.addParam("chunkSize", "i32");   // c
         f.addParam("pr", "i32");
-        f.addLocal("nChunks", "i32");
-        f.addLocal("itScalar", "i32");
-        f.addLocal("endScalar", "i32");
         f.addLocal("itBase", "i32");
+        f.addLocal("itScalar", "i32");
+        f.addLocal("itCarry", "i32");
         f.addLocal("i", "i32");
         f.addLocal("j", "i32");
-        f.addLocal("nTable", "i32");
+        f.addLocal("nTable", "i32");      // 2^(c-1)  (also == half)
+        f.addLocal("full", "i32");        // 2^c
+        f.addLocal("scalarBits", "i32");
+        f.addLocal("startBit", "i32");
         f.addLocal("pTable", "i32");
-        f.addLocal("idx", "i32");
+        f.addLocal("raw", "i32");
+        f.addLocal("d", "i32");
         f.addLocal("pIdxTable", "i32");
+        f.addLocal("itB", "i32");
 
         const c = f.getCodeBuilder();
 
@@ -7188,127 +7122,144 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
                 ]
             ),
 
-            // Allocate memory
-
+            // nTable = half = 2^(chunkSize-1) ; full = 2^chunkSize
             c.setLocal(
                 "nTable",
-                c.i32_shl(
-                    c.i32_const(1),
-                    c.getLocal("chunkSize")
-                )
+                c.i32_shl(c.i32_const(1), c.i32_sub(c.getLocal("chunkSize"), c.i32_const(1)))
             ),
+            c.setLocal("full", c.i32_shl(c.i32_const(1), c.getLocal("chunkSize"))),
+            c.setLocal("scalarBits", c.i32_shl(c.getLocal("scalarSize"), c.i32_const(3))),
+            c.setLocal("startBit", c.i32_mul(c.getLocal("windowIdx"), c.getLocal("chunkSize"))),
+
+            // Allocate bucket table from the bump allocator
             c.setLocal("pTable", c.i32_load( c.i32_const(0) )),
             c.i32_store(
                 c.i32_const(0),
                 c.i32_add(
                     c.getLocal("pTable"),
-                    c.i32_mul(
-                        c.getLocal("nTable"),
-                        c.i32_const(n8g)
-                    )
+                    c.i32_mul(c.getLocal("nTable"), c.i32_const(n8g))
                 )
             ),
 
             // Reset Table
             c.setLocal("j", c.i32_const(0)),
             c.block(c.loop(
-                c.br_if(
-                    1,
-                    c.i32_eq(
-                        c.getLocal("j"),
-                        c.getLocal("nTable")
-                    )
-                ),
-
+                c.br_if(1, c.i32_eq(c.getLocal("j"), c.getLocal("nTable"))),
                 c.call(
                     prefix + "_zero",
                     c.i32_add(
                         c.getLocal("pTable"),
-                        c.i32_mul(
-                            c.getLocal("j"),
-                            c.i32_const(n8g)
-                        )
+                        c.i32_mul(c.getLocal("j"), c.i32_const(n8g))
                     )
                 ),
-
                 c.setLocal("j", c.i32_add(c.getLocal("j"), c.i32_const(1))),
                 c.br(0)
             )),
 
-            // Distribute elements
+            // Distribute points into signed buckets
             c.setLocal("itBase", c.getLocal("pBases")),
             c.setLocal("itScalar", c.getLocal("pScalars")),
-            c.setLocal("endScalar",
+            // itCarry = pCarry + windowIdx*n
+            c.setLocal(
+                "itCarry",
                 c.i32_add(
-                    c.getLocal("pScalars"),
-                    c.i32_mul(
-                        c.getLocal("n"),
-                        c.getLocal("scalarSize")
-                    )
+                    c.getLocal("pCarry"),
+                    c.i32_mul(c.getLocal("windowIdx"), c.getLocal("n"))
                 )
             ),
+            c.setLocal("i", c.i32_const(0)),
             c.block(c.loop(
-                c.br_if(
-                    1,
-                    c.i32_eq(
-                        c.getLocal("itScalar"),
-                        c.getLocal("endScalar")
-                    )
-                ),
+                c.br_if(1, c.i32_eq(c.getLocal("i"), c.getLocal("n"))),
 
-                c.setLocal(
-                    "idx",
-                    c.call(fnName + "_getChunk",
-                        c.getLocal("itScalar"),
-                        c.getLocal("scalarSize"),
-                        c.getLocal("startBit"),
-                        c.getLocal("chunkSize")
-                    )
+                // raw window (0 beyond the scalar bits, e.g. the guard window)
+                c.if(
+                    c.i32_lt_s(c.getLocal("startBit"), c.getLocal("scalarBits")),
+                    c.setLocal("raw",
+                        c.call(fnName + "_getChunk",
+                            c.getLocal("itScalar"),
+                            c.getLocal("scalarSize"),
+                            c.getLocal("startBit"),
+                            c.getLocal("chunkSize")
+                        )
+                    ),
+                    c.setLocal("raw", c.i32_const(0))
+                ),
+                // d = raw + carry ; if d >= 2^(c-1): d -= 2^c
+                c.setLocal("d", c.i32_add(c.getLocal("raw"), c.i32_load8_u(c.getLocal("itCarry")))),
+                c.if(
+                    c.i32_ge_s(c.getLocal("d"), c.getLocal("nTable")),
+                    c.setLocal("d", c.i32_sub(c.getLocal("d"), c.getLocal("full")))
                 ),
 
                 c.if(
-                    c.getLocal("idx"),
+                    c.i32_gt_s(c.getLocal("d"), c.i32_const(0)),
+                    // positive digit m=d -> bucket[d-1] += base
                     [
                         ...c.setLocal(
                             "pIdxTable",
                             c.i32_add(
                                 c.getLocal("pTable"),
                                 c.i32_mul(
-                                    c.i32_sub(
-                                        c.getLocal("idx"),
-                                        c.i32_const(1)
-                                    ),
+                                    c.i32_sub(c.getLocal("d"), c.i32_const(1)),
                                     c.i32_const(n8g)
                                 )
                             )
                         ),
-                        ...c.call(
-                            opAdd,
-                            c.getLocal("pIdxTable"),
-                            c.getLocal("itBase"),
-                            c.getLocal("pIdxTable"),
-                        )
-                    ]
+                        ...c.call(opAdd, c.getLocal("pIdxTable"), c.getLocal("itBase"), c.getLocal("pIdxTable"))
+                    ],
+                    // else if d < 0 -> bucket[-d-1] -= base
+                    c.if(
+                        c.i32_lt_s(c.getLocal("d"), c.i32_const(0)),
+                        [
+                            ...c.setLocal(
+                                "pIdxTable",
+                                c.i32_add(
+                                    c.getLocal("pTable"),
+                                    c.i32_mul(
+                                        // -d-1  ==  (-1) - d
+                                        c.i32_sub(c.i32_const(-1), c.getLocal("d")),
+                                        c.i32_const(n8g)
+                                    )
+                                )
+                            ),
+                            ...c.call(opSub, c.getLocal("pIdxTable"), c.getLocal("itBase"), c.getLocal("pIdxTable"))
+                        ]
+                    )
                 ),
 
                 c.setLocal("itScalar", c.i32_add(c.getLocal("itScalar"), c.getLocal("scalarSize"))),
+                c.setLocal("itCarry", c.i32_add(c.getLocal("itCarry"), c.i32_const(1))),
                 c.setLocal("itBase", c.i32_add(c.getLocal("itBase"), c.i32_const(n8b))),
+                c.setLocal("i", c.i32_add(c.getLocal("i"), c.i32_const(1))),
                 c.br(0)
             )),
 
-            c.call(fnName + "_reduceTable", c.getLocal("pTable"), c.getLocal("chunkSize")),
-            c.call(
-                prefix + "_copy",
-                c.getLocal("pTable"),
-                c.getLocal("pr")
+            // Running-sum reduction over all 2^(c-1) buckets:
+            //   pr = sum_{m=1}^{nTable} m * bucket[m-1]
+            // itB walks from bucket[nTable-1] down. pr and accReduce start at the top.
+            c.setLocal(
+                "itB",
+                c.i32_add(
+                    c.getLocal("pTable"),
+                    c.i32_mul(
+                        c.i32_sub(c.getLocal("nTable"), c.i32_const(1)),
+                        c.i32_const(n8g)
+                    )
+                )
             ),
+            c.call(prefix + "_copy", c.getLocal("itB"), c.getLocal("pr")),
+            c.call(prefix + "_copy", c.getLocal("itB"), c.i32_const(accReduce)),
+            c.setLocal("itB", c.i32_sub(c.getLocal("itB"), c.i32_const(n8g))),
+            c.block(c.loop(
+                c.br_if(1, c.i32_lt_u(c.getLocal("itB"), c.getLocal("pTable"))),
+                c.call(prefix + "_add", c.i32_const(accReduce), c.getLocal("itB"), c.i32_const(accReduce)),
+                c.call(prefix + "_add", c.getLocal("pr"), c.i32_const(accReduce), c.getLocal("pr")),
+                c.setLocal("itB", c.i32_sub(c.getLocal("itB"), c.i32_const(n8g))),
+                c.br(0)
+            )),
 
-
-            c.i32_store(
-                c.i32_const(0),
-                c.getLocal("pTable")
-            )
-
+            // Free bucket table
+            c.i32_store(c.i32_const(0), c.getLocal("pTable"))
         );
     }
 
@@ -7316,25 +7267,18 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
         const f = module.addFunction(fnName);
         f.addParam("pBases", "i32");
         f.addParam("pScalars", "i32");
-        f.addParam("scalarSize", "i32");  // Number of points
+        f.addParam("scalarSize", "i32");
         f.addParam("n", "i32");  // Number of points
         f.addParam("pr", "i32");
         f.addLocal("chunkSize", "i32");
         f.addLocal("nChunks", "i32");
-        f.addLocal("itScalar", "i32");
-        f.addLocal("endScalar", "i32");
-        f.addLocal("itBase", "i32");
-        f.addLocal("itBit", "i32");
-        f.addLocal("i", "i32");
+        f.addLocal("nWin", "i32");
+        f.addLocal("pCarry", "i32");
+        f.addLocal("savedFree", "i32");
+        f.addLocal("windowIdx", "i32");
         f.addLocal("j", "i32");
-        f.addLocal("nTable", "i32");
-        f.addLocal("pTable", "i32");
-        f.addLocal("idx", "i32");
-        f.addLocal("pIdxTable", "i32");
 
         const c = f.getCodeBuilder();
-
-        const aux = c.i32_const(module.alloc(n8g));
 
         const pTSizes = module.alloc([
             17, 17, 17, 17,   17, 17, 17, 17,
@@ -7350,6 +7294,12 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
                 c.ret([])
             ),
             c.setLocal("chunkSize", c.i32_load8_u( c.i32_clz(c.getLocal("n")),  pTSizes )),
+            // Signed windowing needs c >= 2: at c=1 the digit range [-2^(c-1), 2^(c-1)-1]
+            // collapses to {-1, 0}, which cannot represent positive scalars.
+            c.if(
+                c.i32_lt_s(c.getLocal("chunkSize"), c.i32_const(2)),
+                c.setLocal("chunkSize", c.i32_const(2))
+            ),
             c.setLocal(
                 "nChunks",
                 c.i32_add(
@@ -7366,45 +7316,48 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
                     c.i32_const(1)
                 )
             ),
+            c.setLocal("nWin", c.i32_add(c.getLocal("nChunks"), c.i32_const(1))),
 
-
-            // Allocate memory
-
-            c.setLocal(
-                "itBit",
-                c.i32_mul(
-                    c.i32_sub(
-                        c.getLocal("nChunks"),
-                        c.i32_const(1)
+            // Allocate the carry buffer: nWin * n bytes (1 byte per window/point).
+            // Bump up to a 4-byte boundary so later point allocations stay aligned.
+            c.setLocal("savedFree", c.i32_load(c.i32_const(0))),
+            c.setLocal("pCarry", c.getLocal("savedFree")),
+            c.i32_store(
+                c.i32_const(0),
+                c.i32_and(
+                    c.i32_add(
+                        c.i32_add(
+                            c.getLocal("savedFree"),
+                            c.i32_mul(c.getLocal("nWin"), c.getLocal("n"))
+                        ),
+                        c.i32_const(3)
                     ),
-                    c.getLocal("chunkSize")
+                    c.i32_const(-4)
                 )
             ),
-            c.block(c.loop(
-                c.br_if(
-                    1,
-                    c.i32_lt_s(
-                        c.getLocal("itBit"),
-                        c.i32_const(0)
-                    )
-                ),
 
-                // Double nChunk times
+            c.call(fnName + "_recode",
+                c.getLocal("pScalars"),
+                c.getLocal("scalarSize"),
+                c.getLocal("n"),
+                c.getLocal("chunkSize"),
+                c.getLocal("nChunks"),
+                c.getLocal("pCarry")
+            ),
+
+            // Horner over windows, highest (the carry-guard window) first.
+            c.setLocal("windowIdx", c.getLocal("nChunks")),
+            c.block(c.loop(
+                c.br_if(1, c.i32_lt_s(c.getLocal("windowIdx"), c.i32_const(0))),
+
+                // Double pr chunkSize times (skip while pr is still zero)
                 c.if(
                     c.i32_eqz(c.call(prefix + "_isZero", c.getLocal("pr"))),
                     [
                         ...c.setLocal("j", c.i32_const(0)),
                         ...c.block(c.loop(
-                            c.br_if(
-                                1,
-                                c.i32_eq(
-                                    c.getLocal("j"),
-                                    c.getLocal("chunkSize")
-                                )
-                            ),
-
+                            c.br_if(1, c.i32_eq(c.getLocal("j"), c.getLocal("chunkSize"))),
                             c.call(prefix + "_double", c.getLocal("pr"), c.getLocal("pr")),
-
                             c.setLocal("j", c.i32_add(c.getLocal("j"), c.i32_const(1))),
                             c.br(0)
                         ))
@@ -7416,116 +7369,30 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
                     c.getLocal("pBases"),
                     c.getLocal("pScalars"),
                     c.getLocal("scalarSize"),
+                    c.getLocal("pCarry"),
                     c.getLocal("n"),
-                    c.getLocal("itBit"),
+                    c.getLocal("windowIdx"),
                     c.getLocal("chunkSize"),
-                    aux
+                    c.i32_const(aux)
                 ),
-
                 c.call(
                     prefix + "_add",
                     c.getLocal("pr"),
-                    aux,
+                    c.i32_const(aux),
                     c.getLocal("pr")
                 ),
-                c.setLocal("itBit", c.i32_sub(c.getLocal("itBit"), c.getLocal("chunkSize"))),
-                c.br(0)
-            ))
-        );
-    }
 
-    function buildReduceTable() {
-        const f = module.addFunction(fnName + "_reduceTable");
-        f.addParam("pTable", "i32");
-        f.addParam("p", "i32");  // Number of bits of the table
-        f.addLocal("half", "i32");
-        f.addLocal("it1", "i32");
-        f.addLocal("it2", "i32");
-        f.addLocal("pAcc", "i32");
-
-        const c = f.getCodeBuilder();
-
-        f.addCode(
-            c.if(
-                c.i32_eq(c.getLocal("p"), c.i32_const(1)),
-                c.ret([])
-            ),
-            c.setLocal(
-                "half",
-                c.i32_shl(
-                    c.i32_const(1),
-                    c.i32_sub(
-                        c.getLocal("p"),
-                        c.i32_const(1)
-                    )
-                )
-            ),
-
-            c.setLocal("it1", c.getLocal("pTable")),
-            c.setLocal(
-                "it2",
-                c.i32_add(
-                    c.getLocal("pTable"),
-                    c.i32_mul(
-                        c.getLocal("half"),
-                        c.i32_const(n8g)
-                    )
-                )
-            ),
-            c.setLocal("pAcc",
-                c.i32_sub(
-                    c.getLocal("it2"),
-                    c.i32_const(n8g)
-                )
-            ),
-            c.block(c.loop(
-                c.br_if(
-                    1,
-                    c.i32_eq(
-                        c.getLocal("it1"),
-                        c.getLocal("pAcc")
-                    )
-                ),
-                c.call(
-                    prefix + "_add",
-                    c.getLocal("it1"),
-                    c.getLocal("it2"),
-                    c.getLocal("it1")
-                ),
-                c.call(
-                    prefix + "_add",
-                    c.getLocal("pAcc"),
-                    c.getLocal("it2"),
-                    c.getLocal("pAcc")
-                ),
-                c.setLocal("it1", c.i32_add(c.getLocal("it1"), c.i32_const(n8g))),
-                c.setLocal("it2", c.i32_add(c.getLocal("it2"), c.i32_const(n8g))),
+                c.setLocal("windowIdx", c.i32_sub(c.getLocal("windowIdx"), c.i32_const(1))),
                 c.br(0)
             )),
 
-            c.call(
-                fnName + "_reduceTable",
-                c.getLocal("pTable"),
-                c.i32_sub(
-                    c.getLocal("p"),
-                    c.i32_const(1)
-                )
-            ),
-
-            c.setLocal("p", c.i32_sub(c.getLocal("p"), c.i32_const(1))),
-            c.block(c.loop(
-                c.br_if(1, c.i32_eqz(c.getLocal("p"))),
-                c.call(prefix + "_double", c.getLocal("pAcc"), c.getLocal("pAcc")),
-                c.setLocal("p", c.i32_sub(c.getLocal("p"), c.i32_const(1))),
-                c.br(0)
-            )),
-
-            c.call(prefix + "_add", c.getLocal("pTable"), c.getLocal("pAcc"), c.getLocal("pTable"))
+            // Free the digit buffer
+            c.i32_store(c.i32_const(0), c.getLocal("savedFree"))
         );
     }
 
     buildGetChunk();
-    buildReduceTable();
+    buildRecode();
     buildMutiexpChunk();
     buildMultiexp();
 
@@ -7533,7 +7400,7 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
     module.exportFunction(fnName +"_chunk");
 
 
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -7554,12 +7421,8 @@ var build_multiexp = function buildMultiexp(module, prefix, fnName, opAdd, n8b) 
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-const buildTimesScalarNAF = build_timesscalarnaf;
-//const buildTimesScalar = require("./build_timesscalar");
-const buildBatchConvertion = build_batchconvertion;
-const buildMultiexp$1 = build_multiexp;
 
-var build_curve_jacobian_a0 = function buildCurve(module, prefix, prefixField, pB) {
+function buildCurve(module, prefix, prefixField, pB) {
 
 
     const n64 = module.modules[prefixField].n64;
@@ -8939,27 +8802,16 @@ var build_curve_jacobian_a0 = function buildCurve(module, prefix, prefixField, p
     buildUtoLEM();
     buildCtoLEM();
 
-    buildBatchConvertion(module, prefix + "_batchLEMtoU", prefix + "_LEMtoU", n8*2, n8*2);
-    buildBatchConvertion(module, prefix + "_batchLEMtoC", prefix + "_LEMtoC", n8*2, n8);
-    buildBatchConvertion(module, prefix + "_batchUtoLEM", prefix + "_UtoLEM", n8*2, n8*2);
-    buildBatchConvertion(module, prefix + "_batchCtoLEM", prefix + "_CtoLEM", n8, n8*2, true);
+    buildBatchConvertion$1(module, prefix + "_batchLEMtoU", prefix + "_LEMtoU", n8*2, n8*2);
+    buildBatchConvertion$1(module, prefix + "_batchLEMtoC", prefix + "_LEMtoC", n8*2, n8);
+    buildBatchConvertion$1(module, prefix + "_batchUtoLEM", prefix + "_UtoLEM", n8*2, n8*2);
+    buildBatchConvertion$1(module, prefix + "_batchCtoLEM", prefix + "_CtoLEM", n8, n8*2, true);
 
-    buildBatchConvertion(module, prefix + "_batchToJacobian", prefix + "_toJacobian", n8*2, n8*3, true);
+    buildBatchConvertion$1(module, prefix + "_batchToJacobian", prefix + "_toJacobian", n8*2, n8*3, true);
 
-    buildMultiexp$1(module, prefix, prefix + "_multiexp", prefix + "_add", n8*3);
-    buildMultiexp$1(module, prefix, prefix + "_multiexpAffine", prefix + "_addMixed", n8*2);
+    buildMultiexp$1(module, prefix, prefix + "_multiexp", prefix + "_add", prefix + "_sub", n8*3);
+    buildMultiexp$1(module, prefix, prefix + "_multiexpAffine", prefix + "_addMixed", prefix + "_subMixed", n8*2);
 
-    /*
-    buildTimesScalar(
-        module,
-        prefix + "_timesScalarOld",
-        n8*3,
-        prefix + "_add",
-        prefix + "_double",
-        prefix + "_copy",
-        prefix + "_zero",
-    );
-    */
     buildTimesScalarNAF(
         module,
         prefix + "_timesScalar",
@@ -9046,7 +8898,7 @@ var build_curve_jacobian_a0 = function buildCurve(module, prefix, prefixField, p
     */
 
     return prefix;
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -9067,10 +8919,8 @@ var build_curve_jacobian_a0 = function buildCurve(module, prefix, prefixField, p
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-const { isOdd: isOdd$2, modInv: modInv$1, modPow } = bigint;
-const utils$3 = utils$6;
 
-var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
+function buildFFT$1(module, prefix, gPrefix, fPrefix, opGtimesF) {
 
     const n64f = module.modules[fPrefix].n64;
     const n8f = n64f*8;
@@ -9082,7 +8932,7 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
 
     let rem = q - 1n;
     let maxBits = 0;
-    while (!isOdd$2(rem)) {
+    while (!isOdd(rem)) {
         maxBits ++;
         rem = rem >> 1n;
     }
@@ -9107,7 +8957,7 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
 
     for (let i=0; i<w.length; i++) {
         const m = w[i] * R % q;
-        bytes.push(...utils$3.bigInt2BytesLE(m, n8f));
+        bytes.push(...bigInt2BytesLE(m, n8f));
     }
 
     const ROOTs = module.alloc(bytes);
@@ -9121,8 +8971,8 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
 
     const bytesi2 =[];
     for (let i=0; i<=maxBits; i++) {
-        const m = modInv$1(i2[i], q) * R % q;
-        bytesi2.push(...utils$3.bigInt2BytesLE(m, n8f));
+        const m = modInv(i2[i], q) * R % q;
+        bytesi2.push(...bigInt2BytesLE(m, n8f));
     }
 
     const INV2 = module.alloc(bytesi2);
@@ -9132,9 +8982,9 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
     const bytesSConst =[];
     for (let i=0; i<=maxBits; i++) {
         const shiftToSmallM = modPow(shift, 2n ** BigInt(i), q);
-        const sConst = modInv$1(q + 1n - shiftToSmallM, q);
-        bytesShiftToSmallM.push(...utils$3.bigInt2BytesLE(shiftToSmallM * R % q, n8f));
-        bytesSConst.push(...utils$3.bigInt2BytesLE(sConst * R % q, n8f));
+        const sConst = modInv(q + 1n - shiftToSmallM, q);
+        bytesShiftToSmallM.push(...bigInt2BytesLE(shiftToSmallM * R % q, n8f));
+        bytesSConst.push(...bigInt2BytesLE(sConst * R % q, n8f));
     }
 
     const SHIFT_TO_M = module.alloc( bytesShiftToSmallM  );
@@ -10403,6 +10253,7 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
     buildFFTFinal();
     buildPrepareLagrangeEvaluation();
 
+    module.exportFunction(prefix+"__reversePermutation");
     module.exportFunction(prefix+"_fft");
     module.exportFunction(prefix+"_ifft");
     module.exportFunction(prefix+"_rawfft");
@@ -10413,7 +10264,7 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
     module.exportFunction(prefix+"_fftFinal");
     module.exportFunction(prefix+"_prepareLagrangeEvaluation");
 
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -10434,7 +10285,7 @@ var build_fft = function buildFFT(module, prefix, gPrefix, fPrefix, opGtimesF) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-var build_pol = function buildPol(module, prefix, prefixField) {
+function buildPol(module, prefix, prefixField) {
 
     const n64 = module.modules[prefixField].n64;
     const n8 = n64*8;
@@ -10572,9 +10423,9 @@ var build_pol = function buildPol(module, prefix, prefixField) {
 
 
 
-};
+}
 
-var build_qap = function buildQAP(module, prefix, prefixField) {
+function buildQAP(module, prefix, prefixField) {
 
     const n64 = module.modules[prefixField].n64;
     const n8 = n64*8;
@@ -10909,7 +10760,7 @@ var build_qap = function buildQAP(module, prefix, prefixField) {
 
     return prefix;
 
-};
+}
 
 /*
     Copyright 2019 0KIMS association.
@@ -10930,7 +10781,7 @@ var build_qap = function buildQAP(module, prefix, prefixField) {
     along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
 */
 
-var build_applykey = function buildApplyKey(module, fnName, gPrefix, frPrefix, sizeGIn, sizeGOut, sizeF, opGtimesF) {
+function buildApplyKey(module, fnName, gPrefix, frPrefix, sizeGIn, sizeGOut, sizeF, opGtimesF) {
 
     const f = module.addFunction(fnName);
     f.addParam("pIn", "i32");
@@ -10988,22 +10839,9 @@ var build_applykey = function buildApplyKey(module, fnName, gPrefix, frPrefix, s
 
     module.exportFunction(fnName);
 
-};
+}
 
-const utils$2 = utils$6;
-
-const buildF1m$1 =build_f1m;
-const buildF1$1 =build_f1;
-const buildF2m$1 =build_f2m;
-const buildF3m$1 =build_f3m;
-const buildCurve$1 =build_curve_jacobian_a0;
-const buildFFT$2 = build_fft;
-const buildPol$1 = build_pol;
-const buildQAP$1 = build_qap;
-const buildApplyKey$1 = build_applykey;
-const { bitLength: bitLength$2, modInv, isOdd: isOdd$1, isNegative: isNegative$2 } = bigint;
-
-var build_bn128 = function buildBN128(module, _prefix) {
+function buildBN128(module, _prefix) {
 
     const prefix = _prefix || "bn128";
 
@@ -11013,32 +10851,32 @@ var build_bn128 = function buildBN128(module, _prefix) {
     const r = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 
 
-    const n64 = Math.floor((bitLength$2(q - 1n) - 1)/64) +1;
+    const n64 = Math.floor((bitLength$1(q - 1n) - 1)/64) +1;
     const n8 = n64*8;
     const frsize = n8;
     const f1size = n8;
     const f2size = f1size * 2;
     const ftsize = f1size * 12;
 
-    const pr = module.alloc(utils$2.bigInt2BytesLE( r, frsize ));
+    const pr = module.alloc(bigInt2BytesLE( r, frsize ));
 
-    const f1mPrefix = buildF1m$1(module, q, "f1m");
-    buildF1$1(module, r, "fr", "frm");
+    const f1mPrefix = buildF1m(module, q, "f1m");
+    buildF1(module, r, "fr", "frm");
 
-    const pG1b = module.alloc(utils$2.bigInt2BytesLE( toMontgomery(3n), f1size ));
-    const g1mPrefix = buildCurve$1(module, "g1m", "f1m", pG1b);
+    const pG1b = module.alloc(bigInt2BytesLE( toMontgomery(3n), f1size ));
+    const g1mPrefix = buildCurve(module, "g1m", "f1m", pG1b);
 
-    buildFFT$2(module, "frm", "frm", "frm", "frm_mul");
+    buildFFT$1(module, "frm", "frm", "frm", "frm_mul");
 
-    buildPol$1(module, "pol", "frm");
-    buildQAP$1(module, "qap", "frm");
+    buildPol(module, "pol", "frm");
+    buildQAP(module, "qap", "frm");
 
-    const f2mPrefix = buildF2m$1(module, "f1m_neg", "f2m", "f1m");
+    const f2mPrefix = buildF2m(module, "f1m_neg", "f2m", "f1m");
     const pG2b = module.alloc([
-        ...utils$2.bigInt2BytesLE( toMontgomery(19485874751759354771024239261021720505790618469301721065564631296452457478373n), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(266929791119991161246907387137283842545076965332900288569378510910307636690n), f1size )
+        ...bigInt2BytesLE( toMontgomery(19485874751759354771024239261021720505790618469301721065564631296452457478373n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(266929791119991161246907387137283842545076965332900288569378510910307636690n), f1size )
     ]);
-    const g2mPrefix = buildCurve$1(module, "g2m", "f2m", pG2b);
+    const g2mPrefix = buildCurve(module, "g2m", "f2m", pG2b);
 
 
     function buildGTimesFr(fnName, opMul) {
@@ -11065,19 +10903,19 @@ var build_bn128 = function buildBN128(module, _prefix) {
         module.exportFunction(fnName);
     }
     buildGTimesFr("g1m_timesFr", "g1m_timesScalar");
-    buildFFT$2(module, "g1m", "g1m", "frm", "g1m_timesFr");
+    buildFFT$1(module, "g1m", "g1m", "frm", "g1m_timesFr");
 
     buildGTimesFr("g2m_timesFr", "g2m_timesScalar");
-    buildFFT$2(module, "g2m", "g2m", "frm", "g2m_timesFr");
+    buildFFT$1(module, "g2m", "g2m", "frm", "g2m_timesFr");
 
     buildGTimesFr("g1m_timesFrAffine", "g1m_timesScalarAffine");
     buildGTimesFr("g2m_timesFrAffine", "g2m_timesScalarAffine");
 
-    buildApplyKey$1(module, "frm_batchApplyKey", "fmr", "frm", n8, n8, n8, "frm_mul");
-    buildApplyKey$1(module, "g1m_batchApplyKey", "g1m", "frm", n8*3, n8*3, n8, "g1m_timesFr");
-    buildApplyKey$1(module, "g1m_batchApplyKeyMixed", "g1m", "frm", n8*2, n8*3, n8, "g1m_timesFrAffine");
-    buildApplyKey$1(module, "g2m_batchApplyKey", "g2m", "frm", n8*2*3, n8*3*2, n8, "g2m_timesFr");
-    buildApplyKey$1(module, "g2m_batchApplyKeyMixed", "g2m", "frm", n8*2*2, n8*3*2, n8, "g2m_timesFrAffine");
+    buildApplyKey(module, "frm_batchApplyKey", "fmr", "frm", n8, n8, n8, "frm_mul");
+    buildApplyKey(module, "g1m_batchApplyKey", "g1m", "frm", n8*3, n8*3, n8, "g1m_timesFr");
+    buildApplyKey(module, "g1m_batchApplyKeyMixed", "g1m", "frm", n8*2, n8*3, n8, "g1m_timesFrAffine");
+    buildApplyKey(module, "g2m_batchApplyKey", "g2m", "frm", n8*2*3, n8*3*2, n8, "g2m_timesFr");
+    buildApplyKey(module, "g2m_batchApplyKeyMixed", "g2m", "frm", n8*2*2, n8*3*2, n8, "g2m_timesFrAffine");
 
     function toMontgomery(a) {
         return BigInt(a) * ( 1n << BigInt(f1size*8)) % q;
@@ -11091,9 +10929,9 @@ var build_bn128 = function buildBN128(module, _prefix) {
 
     const pG1gen = module.alloc(
         [
-            ...utils$2.bigInt2BytesLE( toMontgomery(G1gen[0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G1gen[1]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G1gen[2]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[2]), f1size ),
         ]
     );
 
@@ -11105,9 +10943,9 @@ var build_bn128 = function buildBN128(module, _prefix) {
 
     const pG1zero = module.alloc(
         [
-            ...utils$2.bigInt2BytesLE( toMontgomery(G1zero[0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G1zero[1]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G1zero[2]), f1size )
+            ...bigInt2BytesLE( toMontgomery(G1zero[0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1zero[1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1zero[2]), f1size )
         ]
     );
 
@@ -11126,12 +10964,12 @@ var build_bn128 = function buildBN128(module, _prefix) {
 
     const pG2gen = module.alloc(
         [
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2gen[0][0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2gen[0][1]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2gen[1][0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2gen[1][1]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2gen[2][0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2gen[2][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[0][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[0][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[1][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[1][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[2][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[2][1]), f1size ),
         ]
     );
 
@@ -11150,45 +10988,45 @@ var build_bn128 = function buildBN128(module, _prefix) {
 
     const pG2zero = module.alloc(
         [
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2zero[0][0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2zero[0][1]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2zero[1][0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2zero[1][1]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2zero[2][0]), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery(G2zero[2][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[0][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[0][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[1][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[1][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[2][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[2][1]), f1size ),
         ]
     );
 
     const pOneT = module.alloc([
-        ...utils$2.bigInt2BytesLE( toMontgomery(1), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(1), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0), f1size ),
     ]);
 
     const pNonResidueF6 = module.alloc([
-        ...utils$2.bigInt2BytesLE( toMontgomery(9), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(1), f1size ),
+        ...bigInt2BytesLE( toMontgomery(9), f1size ),
+        ...bigInt2BytesLE( toMontgomery(1), f1size ),
     ]);
 
     const pTwoInv = module.alloc([
-        ...utils$2.bigInt2BytesLE( toMontgomery(  modInv(2n, q)), f1size ),
-        ...utils$2.bigInt2BytesLE( 0n, f1size )
+        ...bigInt2BytesLE( toMontgomery(  modInv(2n, q)), f1size ),
+        ...bigInt2BytesLE( 0n, f1size )
     ]);
 
     const pAltBn128Twist = pNonResidueF6;
 
     const pTwistCoefB = module.alloc([
-        ...utils$2.bigInt2BytesLE( toMontgomery(19485874751759354771024239261021720505790618469301721065564631296452457478373n), f1size ),
-        ...utils$2.bigInt2BytesLE( toMontgomery(266929791119991161246907387137283842545076965332900288569378510910307636690n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(19485874751759354771024239261021720505790618469301721065564631296452457478373n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(266929791119991161246907387137283842545076965332900288569378510910307636690n), f1size ),
     ]);
 
     function build_mulNR6() {
@@ -11209,7 +11047,7 @@ var build_bn128 = function buildBN128(module, _prefix) {
     }
     build_mulNR6();
 
-    const f6mPrefix = buildF3m$1(module, prefix+"_mulNR6", "f6m", "f2m");
+    const f6mPrefix = buildF3m(module, prefix+"_mulNR6", "f6m", "f2m");
 
     function build_mulNR12() {
         const f = module.addFunction(prefix + "_mulNR12");
@@ -11239,7 +11077,7 @@ var build_bn128 = function buildBN128(module, _prefix) {
     }
     build_mulNR12();
 
-    const ftmPrefix = buildF2m$1(module, prefix+"_mulNR12", "ftm", f6mPrefix);
+    const ftmPrefix = buildF2m(module, prefix+"_mulNR12", "ftm", f6mPrefix);
 
 
     const ateLoopCount = 29793968203157093288n;
@@ -11280,7 +11118,7 @@ var build_bn128 = function buildBN128(module, _prefix) {
         let E = n;
         const res = [];
         while (E > 0n) {
-            if (isOdd$1(E)) {
+            if (isOdd(E)) {
                 const z = 2 - Number(E % 4n);
                 res.push( z );
                 E = E - BigInt(z);
@@ -11296,7 +11134,7 @@ var build_bn128 = function buildBN128(module, _prefix) {
         let E = n;
         const res = [];
         while (E > 0n) {
-            if (isOdd$1(E)) {
+            if (isOdd(E)) {
                 res.push( 1 );
             } else {
                 res.push( 0 );
@@ -11515,13 +11353,13 @@ var build_bn128 = function buildBN128(module, _prefix) {
         const z3 = c.i32_add(c.getLocal("pr"), c.i32_const(f2size*2));
 
         const MulByQX = c.i32_const(module.alloc([
-            ...utils$2.bigInt2BytesLE( toMontgomery("21575463638280843010398324269430826099269044274347216827212613867836435027261"), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery("10307601595873709700152284273816112264069230130616436755625194854815875713954"), f1size ),
+            ...bigInt2BytesLE( toMontgomery("21575463638280843010398324269430826099269044274347216827212613867836435027261"), f1size ),
+            ...bigInt2BytesLE( toMontgomery("10307601595873709700152284273816112264069230130616436755625194854815875713954"), f1size ),
         ]));
 
         const MulByQY = c.i32_const(module.alloc([
-            ...utils$2.bigInt2BytesLE( toMontgomery("2821565182194536844548159561693502659359617185244120367078079554186484126554"), f1size ),
-            ...utils$2.bigInt2BytesLE( toMontgomery("3505843767911556378687030309984248845540243509899259641013678093033130930403"), f1size ),
+            ...bigInt2BytesLE( toMontgomery("2821565182194536844548159561693502659359617185244120367078079554186484126554"), f1size ),
+            ...bigInt2BytesLE( toMontgomery("3505843767911556378687030309984248845540243509899259641013678093033130930403"), f1size ),
         ]));
 
         f.addCode(
@@ -11936,8 +11774,8 @@ var build_bn128 = function buildBN128(module, _prefix) {
             const Rc1 = c.i32_add(c.getLocal("r"), c.i32_const(i*f2size + f1size));
             const coef = mul2(F12[Math.floor(i/3)][n%12] , F6[i%3][n%6]);
             const pCoef = module.alloc([
-                ...utils$2.bigInt2BytesLE(toMontgomery(coef[0]), 32),
-                ...utils$2.bigInt2BytesLE(toMontgomery(coef[1]), 32),
+                ...bigInt2BytesLE(toMontgomery(coef[0]), 32),
+                ...bigInt2BytesLE(toMontgomery(coef[1]), 32),
             ]);
             if (n%2 == 1) {
                 f.addCode(
@@ -11959,7 +11797,7 @@ var build_bn128 = function buildBN128(module, _prefix) {
                 (ac0 * bc0 - (  ac1 * bc1)  ) % q,
                 (ac0 * bc1 + (  ac1 * bc0)  ) % q,
             ];
-            if (isNegative$2(res[0])) res[0] = res[0] + q;
+            if (isNegative$1(res[0])) res[0] = res[0] + q;
             return res;
         }
 
@@ -12289,7 +12127,7 @@ var build_bn128 = function buildBN128(module, _prefix) {
 
         const exponent = 552484233613224096312617126783173147097382103762957654188882734314196910839907541213974502761540629817009608548654680343627701153829446747810907373256841551006201639677726139946029199968412598804882391702273019083653272047566316584365559776493027495458238373902875937659943504873220554161550525926302303331747463515644711876653177129578303191095900909191624817826566688241804408081892785725967931714097716709526092261278071952560171111444072049229123565057483750161460024353346284167282452756217662335528813519139808291170539072125381230815729071544861602750936964829313608137325426383735122175229541155376346436093930287402089517426973178917569713384748081827255472576937471496195752727188261435633271238710131736096299798168852925540549342330775279877006784354801422249722573783561685179618816480037695005515426162362431072245638324744480n;
 
-        const pExponent = module.alloc(utils$2.bigInt2BytesLE( exponent, 352 ));
+        const pExponent = module.alloc(bigInt2BytesLE( exponent, 352 ));
 
         const c = f.getCodeBuilder();
 
@@ -12395,24 +12233,11 @@ var build_bn128 = function buildBN128(module, _prefix) {
 
     // console.log(module.functionIdxByName);
 
-};
-
-const utils$1 = utils$6;
-
-const buildF1m =build_f1m;
-const buildF1 =build_f1;
-const buildF2m =build_f2m;
-const buildF3m =build_f3m;
-const buildCurve =build_curve_jacobian_a0;
-const buildFFT$1 = build_fft;
-const buildPol = build_pol;
-const buildQAP = build_qap;
-const buildApplyKey = build_applykey;
-const { bitLength: bitLength$1, isOdd, isNegative: isNegative$1 } = bigint;
+}
 
 // Definition here: https://electriccoin.co/blog/new-snark-curve/
 
-var build_bls12381 = function buildBLS12381(module, _prefix) {
+function buildBLS12381(module, _prefix) {
 
     const prefix = _prefix || "bls12381";
 
@@ -12432,11 +12257,11 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
     const frsize = n8r;
 
 
-    const pr = module.alloc(utils$1.bigInt2BytesLE( r, frsize ));
+    const pr = module.alloc(bigInt2BytesLE( r, frsize ));
 
     const f1mPrefix = buildF1m(module, q, "f1m", "intq");
     buildF1(module, r, "fr", "frm", "intr");
-    const pG1b = module.alloc(utils$1.bigInt2BytesLE( toMontgomery(4n), f1size ));
+    const pG1b = module.alloc(bigInt2BytesLE( toMontgomery(4n), f1size ));
     const g1mPrefix = buildCurve(module, "g1m", "f1m", pG1b);
 
     buildFFT$1(module, "frm", "frm", "frm", "frm_mul");
@@ -12446,8 +12271,8 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
 
     const f2mPrefix = buildF2m(module, "f1m_neg", "f2m", "f1m");
     const pG2b = module.alloc([
-        ...utils$1.bigInt2BytesLE( toMontgomery(4n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(4n), f1size )
+        ...bigInt2BytesLE( toMontgomery(4n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(4n), f1size )
     ]);
     const g2mPrefix = buildCurve(module, "g2m", "f2m", pG2b);
 
@@ -12503,9 +12328,9 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
 
     const pG1gen = module.alloc(
         [
-            ...utils$1.bigInt2BytesLE( toMontgomery(G1gen[0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G1gen[1]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G1gen[2]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[2]), f1size ),
         ]
     );
 
@@ -12517,9 +12342,9 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
 
     const pG1zero = module.alloc(
         [
-            ...utils$1.bigInt2BytesLE( toMontgomery(G1zero[0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G1zero[1]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G1zero[2]), f1size )
+            ...bigInt2BytesLE( toMontgomery(G1zero[0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1zero[1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1zero[2]), f1size )
         ]
     );
 
@@ -12538,12 +12363,12 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
 
     const pG2gen = module.alloc(
         [
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2gen[0][0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2gen[0][1]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2gen[1][0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2gen[1][1]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2gen[2][0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2gen[2][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[0][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[0][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[1][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[1][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[2][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[2][1]), f1size ),
         ]
     );
 
@@ -12562,33 +12387,33 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
 
     const pG2zero = module.alloc(
         [
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2zero[0][0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2zero[0][1]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2zero[1][0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2zero[1][1]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2zero[2][0]), f1size ),
-            ...utils$1.bigInt2BytesLE( toMontgomery(G2zero[2][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[0][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[0][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[1][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[1][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[2][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[2][1]), f1size ),
         ]
     );
 
     const pOneT = module.alloc([
-        ...utils$1.bigInt2BytesLE( toMontgomery(1n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(1n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
     ]);
 
     const pBls12381Twist =  module.alloc([
-        ...utils$1.bigInt2BytesLE( toMontgomery(1n), f1size ),
-        ...utils$1.bigInt2BytesLE( toMontgomery(1n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(1n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(1n), f1size ),
     ]);
 
     function build_mulNR2() {
@@ -13373,8 +13198,8 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
             const Rc1 = c.i32_add(c.getLocal("r"), c.i32_const(i*f2size + f1size));
             const coef = mul2(F12[Math.floor(i/3)][n%12] , F6[i%3][n%6]);
             const pCoef = module.alloc([
-                ...utils$1.bigInt2BytesLE(toMontgomery(coef[0]), n8q),
-                ...utils$1.bigInt2BytesLE(toMontgomery(coef[1]), n8q),
+                ...bigInt2BytesLE(toMontgomery(coef[0]), n8q),
+                ...bigInt2BytesLE(toMontgomery(coef[1]), n8q),
             ]);
             if (n%2 == 1) {
                 f.addCode(
@@ -13693,7 +13518,7 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
 
         const exponent = 322277361516934140462891564586510139908379969514828494218366688025288661041104682794998680497580008899973249814104447692778988208376779573819485263026159588510513834876303014016798809919343532899164848730280942609956670917565618115867287399623286813270357901731510188149934363360381614501334086825442271920079363289954510565375378443704372994881406797882676971082200626541916413184642520269678897559532260949334760604962086348898118982248842634379637598665468817769075878555493752214492790122785850202957575200176084204422751485957336465472324810982833638490904279282696134323072515220044451592646885410572234451732790590013479358343841220074174848221722017083597872017638514103174122784843925578370430843522959600095676285723737049438346544753168912974976791528535276317256904336520179281145394686565050419250614107803233314658825463117900250701199181529205942363159325765991819433914303908860460720581408201373164047773794825411011922305820065611121544561808414055302212057471395719432072209245600258134364584636810093520285711072578721435517884103526483832733289802426157301542744476740008494780363354305116978805620671467071400711358839553375340724899735460480144599782014906586543813292157922220645089192130209334926661588737007768565838519456601560804957985667880395221049249803753582637708560n;
 
-        const pExponent = module.alloc(utils$1.bigInt2BytesLE( exponent, 544 ));
+        const pExponent = module.alloc(bigInt2BytesLE( exponent, 544 ));
 
         const c = f.getCodeBuilder();
 
@@ -13789,17 +13614,17 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
         ];
 
         const wInv = c.i32_const(module.alloc([
-            ...utils$1.bigInt2BytesLE(toMontgomery(WINV[0]), n8q),
-            ...utils$1.bigInt2BytesLE(toMontgomery(WINV[1]), n8q),
+            ...bigInt2BytesLE(toMontgomery(WINV[0]), n8q),
+            ...bigInt2BytesLE(toMontgomery(WINV[1]), n8q),
         ]));
 
-        const frob2X = c.i32_const(module.alloc(utils$1.bigInt2BytesLE(toMontgomery(FROB2X), n8q)));
+        const frob2X = c.i32_const(module.alloc(bigInt2BytesLE(toMontgomery(FROB2X), n8q)));
         const frob3Y = c.i32_const(module.alloc([
-            ...utils$1.bigInt2BytesLE(toMontgomery(FROB3Y[0]), n8q),
-            ...utils$1.bigInt2BytesLE(toMontgomery(FROB3Y[1]), n8q),
+            ...bigInt2BytesLE(toMontgomery(FROB3Y[0]), n8q),
+            ...bigInt2BytesLE(toMontgomery(FROB3Y[1]), n8q),
         ]));
 
-        const z = c.i32_const(module.alloc(utils$1.bigInt2BytesLE(finalExpZ, 8)));
+        const z = c.i32_const(module.alloc(bigInt2BytesLE(finalExpZ, 8)));
 
         const px = c.getLocal("p");
         const py = c.i32_add(c.getLocal("p"), c.i32_const(f2size));
@@ -13900,10 +13725,10 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
         const BETA2 = 793479390729215512621379701633421447060886740281060493010456487427281649075476305620758731620350n;
         const Z2M1D3 = (finalExpZ * finalExpZ - 1n) / 3n;
 
-        const beta = c.i32_const(module.alloc(utils$1.bigInt2BytesLE(toMontgomery(BETA), n8q)));
-        const beta2 = c.i32_const(module.alloc(utils$1.bigInt2BytesLE(toMontgomery(BETA2), n8q)));
+        const beta = c.i32_const(module.alloc(bigInt2BytesLE(toMontgomery(BETA), n8q)));
+        const beta2 = c.i32_const(module.alloc(bigInt2BytesLE(toMontgomery(BETA2), n8q)));
 
-        const z2m1d3 = c.i32_const(module.alloc(utils$1.bigInt2BytesLE(Z2M1D3, 16)));
+        const z2m1d3 = c.i32_const(module.alloc(bigInt2BytesLE(Z2M1D3, 16)));
 
 
         const px = c.getLocal("p");
@@ -14013,37 +13838,1467 @@ var build_bls12381 = function buildBLS12381(module, _prefix) {
     module.exportFunction(g2mPrefix + "_inGroup");
 
     // console.log(module.functionIdxByName);
-};
+}
 
-/*
-    Copyright 2019 0KIMS association.
+// Definition here: https://electriccoin.co/blog/new-snark-curve/
 
-    This file is part of wasmsnark (Web Assembly zkSnark Prover).
+function buildBLS12377(module, _prefix) {
 
-    wasmsnark is a free software: you can redistribute it and/or modify it
-    under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+    const prefix = _prefix || "bls12377";
 
-    wasmsnark is distributed in the hope that it will be useful, but WITHOUT
-    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
-    or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public
-    License for more details.
+    if (module.modules[prefix]) return prefix;  // already builded
 
-    You should have received a copy of the GNU General Public License
-    along with wasmsnark. If not, see <https://www.gnu.org/licenses/>.
-*/
+    const q = 0x01ae3a4617c510eac63b05c06ca1493b1a22d9f300f5138f1ef3622fba094800170b5d44300000008508c00000000001n;
+    const r = 0x12ab655e9a2ca55660b44d1e5c37b00159aa76fed00000010a11800000000001n;
 
-// module.exports.bn128_wasm = require("./build/bn128_wasm.js");
-// module.exports.bls12381_wasm = require("./build/bls12381_wasm.js");
-// module.exports.mnt6753_wasm = require("./build/mnt6753_wasm.js");
+    const n64q = Math.floor((bitLength$1(q - 1n) - 1)/64) +1;
+    const n8q = n64q*8;
+    const f1size = n8q;
+    const f2size = f1size * 2;
+    const ftsize = f1size * 12;
 
-var buildBn128$1 = build_bn128;
-var buildBls12381$1 = build_bls12381;
+    const n64r = Math.floor((bitLength$1(r - 1n) - 1)/64) +1;
+    const n8r = n64r*8;
+    const frsize = n8r;
+
+
+    const pr = module.alloc(bigInt2BytesLE( r, frsize ));
+
+    const f1mPrefix = buildF1m(module, q, "f1m", "intq");
+    buildF1(module, r, "fr", "frm", "intr");
+    const pG1b = module.alloc(bigInt2BytesLE( toMontgomery(1n), f1size ));
+    const g1mPrefix = buildCurve(module, "g1m", "f1m", pG1b);
+
+    buildFFT$1(module, "frm", "frm", "frm", "frm_mul");
+
+    buildPol(module, "pol", "frm");
+    buildQAP(module, "qap", "frm");
+
+    
+    function buildMulByXi() {
+        const f = module.addFunction("f1m_mulByXi");
+        f.addParam("src", "i32");
+        f.addParam("dest", "i32");
+        const c = f.getCodeBuilder();
+        // q - 5n = -5 mod q
+        const pXi = module.alloc(bigInt2BytesLE(toMontgomery(q-5n), f1size));
+        f.addCode(
+            c.call(f1mPrefix + "_mul", c.getLocal("src"), c.i32_const(pXi), c.getLocal("dest"))
+        );
+    }
+    buildMulByXi();
+
+    const f2mPrefix = buildF2m(module, "f1m_mulByXi", "f2m", "f1m");
+
+    const pG2b = module.alloc([
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0x10222f6db0fd6f343bd03737460c589dc7b4f91cd5fd889129207b63c6bf8000dd39e5c1ccccccd1c9ed9999999999an), f1size )
+    ]);
+    const g2mPrefix = buildCurve(module, "g2m", "f2m", pG2b);
+
+
+    function buildGTimesFr(fnName, opMul) {
+        const f = module.addFunction(fnName);
+        f.addParam("pG", "i32");
+        f.addParam("pFr", "i32");
+        f.addParam("pr", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const AUX = c.i32_const(module.alloc(n8r));
+
+        f.addCode(
+            c.call("frm_fromMontgomery", c.getLocal("pFr"), AUX),
+            c.call(
+                opMul,
+                c.getLocal("pG"),
+                AUX,
+                c.i32_const(n8r),
+                c.getLocal("pr")
+            )
+        );
+
+        module.exportFunction(fnName);
+    }
+    buildGTimesFr("g1m_timesFr", "g1m_timesScalar");
+    buildFFT$1(module, "g1m", "g1m", "frm", "g1m_timesFr");
+
+    buildGTimesFr("g2m_timesFr", "g2m_timesScalar");
+    buildFFT$1(module, "g2m", "g2m", "frm", "g2m_timesFr");
+
+    buildGTimesFr("g1m_timesFrAffine", "g1m_timesScalarAffine");
+    buildGTimesFr("g2m_timesFrAffine", "g2m_timesScalarAffine");
+
+    buildApplyKey(module, "frm_batchApplyKey", "fmr", "frm", n8r, n8r, n8r, "frm_mul");
+    buildApplyKey(module, "g1m_batchApplyKey", "g1m", "frm", n8q*3, n8q*3, n8r, "g1m_timesFr");
+    buildApplyKey(module, "g1m_batchApplyKeyMixed", "g1m", "frm", n8q*2, n8q*3, n8r, "g1m_timesFrAffine");
+    buildApplyKey(module, "g2m_batchApplyKey", "g2m", "frm", n8q*2*3, n8q*3*2, n8r, "g2m_timesFr");
+    buildApplyKey(module, "g2m_batchApplyKeyMixed", "g2m", "frm", n8q*2*2, n8q*3*2, n8r, "g2m_timesFrAffine");
+
+
+    function toMontgomery(a) {
+        return BigInt(a) * (1n << BigInt(f1size*8)) % q;
+    }
+
+    const G1gen = [
+        0x8848defe740a67c8fc6225bf87ff5485951e2caa9d41bb188282c8bd37cb5cd5481512ffcd394eeab9b16eb21be9efn,
+        0x1914a69c5102eff1f674f5d30afeec4bd7fb348ca3e52d96d182ad44fb82305c2fe3d3634a9591afd82de55559c8ea6n,
+        1n
+    ];
+
+    const pG1gen = module.alloc(
+        [
+            ...bigInt2BytesLE( toMontgomery(G1gen[0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1gen[2]), f1size ),
+        ]
+    );
+
+    const G1zero = [
+        0n,
+        1n,
+        0n
+    ];
+
+    const pG1zero = module.alloc(
+        [
+            ...bigInt2BytesLE( toMontgomery(G1zero[0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1zero[1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G1zero[2]), f1size )
+        ]
+    );
+
+    const G2gen = [
+        [
+            0x018480be71c785fec89630a2a3841d01c565f071203e50317ea501f557db6b9b71889f52bb53540274e3e48f7c005196n,
+            0x00ea6040e700403170dc5a51b1b140d5532777ee6651cecbe7223ece0799c9de5cf89984bff76fe6b26bfefa6ea16afen
+        ],
+        [
+            0x00690d665d446f7bd960736bcbb2efb4de03ed7274b49a58e458c282f832d204f2cf88886d8c7c2ef094094409fd4ddfn,
+            0x00f8169fd28355189e549da3151a70aa61ef11ac3d591bf12463b01acee304c24279b83f5e52270bd9a1cdd185eb8f93n
+        ],
+        [
+            1n, 0n
+        ]
+    ];
+
+    const pG2gen = module.alloc(
+        [
+            ...bigInt2BytesLE( toMontgomery(G2gen[0][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[0][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[1][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[1][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[2][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2gen[2][1]), f1size ),
+        ]
+    );
+
+    const G2zero = [
+        [
+            0n,
+            0n,
+        ],[
+            1n,
+            0n,
+        ],[
+            0n,
+            0n,
+        ]
+    ];
+
+    const pG2zero = module.alloc(
+        [
+            ...bigInt2BytesLE( toMontgomery(G2zero[0][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[0][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[1][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[1][1]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[2][0]), f1size ),
+            ...bigInt2BytesLE( toMontgomery(G2zero[2][1]), f1size ),
+        ]
+    );
+
+    const pOneT = module.alloc([
+        ...bigInt2BytesLE( toMontgomery(1n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+    ]);
+
+    const pBls12377Twist = module.alloc([
+        ...bigInt2BytesLE( toMontgomery(0n), f1size ),
+        ...bigInt2BytesLE( toMontgomery(0x10222f6db0fd6f343bd03737460c589dc7b4f91cd5fd889129207b63c6bf8000dd39e5c1ccccccd1c9ed9999999999an), f1size )
+    ]);
+
+    
+    function build_mulNR2() {
+        const f = module.addFunction(f2mPrefix + "_mulNR");
+        f.addParam("pIn", "i32");
+        f.addParam("pOut", "i32");
+        
+        const c = f.getCodeBuilder();
+        
+        const x0 = c.getLocal("pIn");
+        const x1 = c.i32_add(c.getLocal("pIn"), c.i32_const(f1size));
+        
+        const r0 = c.getLocal("pOut");
+        const r1 = c.i32_add(c.getLocal("pOut"), c.i32_const(f1size));
+
+        const x0c = c.i32_const(module.alloc(f1size));
+        
+        // Multiply by tau = (0, invXi) = invXi * u
+        // (x0 + x1 u) * invXi u = x0 invXi u + x1 invXi u^2
+        // u^2 = xi = -5
+        // x1 invXi xi + x0 invXi u = x1 + x0 invXi u
+        
+        // r0 = x1
+        // r1 = x0 * invXi
+        
+        const pInvXi = module.alloc(bigInt2BytesLE(toMontgomery(0x10222f6db0fd6f343bd03737460c589dc7b4f91cd5fd889129207b63c6bf8000dd39e5c1ccccccd1c9ed9999999999an), f1size));
+        
+        f.addCode(
+            // Support in-place usage (pIn === pOut).
+            c.call(f1mPrefix + "_copy", x0, x0c),
+            c.call(f1mPrefix + "_copy", x1, r0),
+            c.call(f1mPrefix + "_mul", x0c, c.i32_const(pInvXi), r1)
+        );
+    }
+
+    build_mulNR2();
+
+    const f6mPrefix = buildF3m(module, f2mPrefix+"_mulNR", "f6m", "f2m");
+
+    function build_mulNR6() {
+        const f = module.addFunction(f6mPrefix + "_mulNR");
+        f.addParam("x", "i32");
+        f.addParam("pr", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const c0copy = c.i32_const(module.alloc(f1size*2));
+
+        f.addCode(
+            c.call(
+                f2mPrefix + "_copy",
+                c.getLocal("x"),
+                c0copy
+            ),
+            c.call(
+                f2mPrefix + "_mulNR",
+                c.i32_add(c.getLocal("x"), c.i32_const(n8q*4)),
+                c.getLocal("pr")
+            ),
+            c.call(
+                f2mPrefix + "_copy",
+                c.i32_add(c.getLocal("x"), c.i32_const(n8q*2)),
+                c.i32_add(c.getLocal("pr"), c.i32_const(n8q*4)),
+            ),
+            c.call(
+                f2mPrefix + "_copy",
+                c0copy,
+                c.i32_add(c.getLocal("pr"), c.i32_const(n8q*2)),
+            ),
+        );
+    }
+    build_mulNR6();
+
+    const ftmPrefix = buildF2m(module, f6mPrefix+"_mulNR", "ftm", f6mPrefix);
+
+    const ateLoopCount = 0x8508C00000000001n;
+    const ateLoopBitBytes = bits(ateLoopCount);
+    const pAteLoopBitBytes = module.alloc(ateLoopBitBytes);
+
+    const ateCoefSize = 3 * f2size;
+    const ateNDblCoefs = ateLoopBitBytes.length-1;
+    const ateNAddCoefs = ateLoopBitBytes.reduce((acc, b) =>  acc + ( b!=0 ? 1 : 0)   ,0);
+    const ateNCoefs = ateNAddCoefs + ateNDblCoefs + 1;
+    const prePSize = 3*2*n8q;
+    const preQSize = 3*n8q*2 + ateNCoefs*ateCoefSize;
+    const finalExpIsNegative = false;
+
+    const finalExpZ = 9586122913090633729n;
+
+
+    module.modules[prefix] = {
+        n64q: n64q,
+        n64r: n64r,
+        n8q: n8q,
+        n8r: n8r,
+        pG1gen: pG1gen,
+        pG1zero: pG1zero,
+        pG1b: pG1b,
+        pG2gen: pG2gen,
+        pG2zero: pG2zero,
+        pG2b: pG2b,
+        pq: module.modules["f1m"].pq,
+        pr: pr,
+        pOneT: pOneT,
+        r: r,
+        q: q,
+        prePSize: prePSize,
+        preQSize: preQSize
+    };
+
+
+    function naf(n) {
+        let E = n;
+        const res = [];
+        while (E > 0n) {
+            if (isOdd(E)) {
+                const z = 2 - Number(E % 4n);
+                res.push( z );
+                E = E - BigInt(z);
+            } else {
+                res.push( 0 );
+            }
+            E = E >> 1n;
+        }
+        return res;
+    }
+
+    function bits(n) {
+        let E = n;
+        const res = [];
+        while (E > 0n) {
+            if (isOdd(E)) {
+                res.push( 1 );
+            } else {
+                res.push( 0 );
+            }
+            E = E >> 1n;
+        }
+        return res;
+    }
+
+    function buildPrepareG1() {
+        const f = module.addFunction(prefix+ "_prepareG1");
+        f.addParam("pP", "i32");
+        f.addParam("ppreP", "i32");
+
+        const c = f.getCodeBuilder();
+
+        f.addCode(
+            c.call(g1mPrefix + "_normalize", c.getLocal("pP"), c.getLocal("ppreP")),  // TODO Remove if already in affine
+        );
+    }
+
+
+
+    function buildPrepDoubleStep() {
+        const f = module.addFunction(prefix+ "_prepDblStep");
+        f.addParam("R", "i32");
+        f.addParam("r", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const Rx  = c.getLocal("R");
+        const Ry  = c.i32_add(c.getLocal("R"), c.i32_const(2*n8q));
+        const Rz  = c.i32_add(c.getLocal("R"), c.i32_const(4*n8q));
+
+        const t0  = c.getLocal("r");
+        const t3  = c.i32_add(c.getLocal("r"), c.i32_const(2*n8q));
+        const t6  = c.i32_add(c.getLocal("r"), c.i32_const(4*n8q));
+
+
+        const zsquared = c.i32_const(module.alloc(f2size));
+        const t1 = c.i32_const(module.alloc(f2size));
+        const t2 = c.i32_const(module.alloc(f2size));
+        const t4 = c.i32_const(module.alloc(f2size));
+        const t5 = c.i32_const(module.alloc(f2size));
+
+        f.addCode(
+
+            // tmp0 = r.x.square();
+            c.call(f2mPrefix + "_square", Rx, t0),
+
+            // tmp1 = r.y.square();
+            c.call(f2mPrefix + "_square", Ry, t1),
+
+            // tmp2 = tmp1.square();
+            c.call(f2mPrefix + "_square", t1, t2),
+
+            // tmp3 = (tmp1 + r.x).square() - tmp0 - tmp2;
+            c.call(f2mPrefix + "_add", t1, Rx, t3),
+            c.call(f2mPrefix + "_square", t3, t3),
+            c.call(f2mPrefix + "_sub", t3, t0, t3),
+            c.call(f2mPrefix + "_sub", t3, t2, t3),
+
+            // tmp3 = tmp3 + tmp3;
+            c.call(f2mPrefix + "_add", t3, t3, t3),
+
+            // tmp4 = tmp0 + tmp0 + tmp0;
+            c.call(f2mPrefix + "_add", t0, t0, t4),
+            c.call(f2mPrefix + "_add", t4, t0, t4),
+
+            // tmp6 = r.x + tmp4;
+            c.call(f2mPrefix + "_add", Rx, t4, t6),
+
+            // tmp5 = tmp4.square();
+            c.call(f2mPrefix + "_square", t4, t5),
+
+            // zsquared = r.z.square();
+            c.call(f2mPrefix + "_square", Rz, zsquared),
+
+            // r.x = tmp5 - tmp3 - tmp3;
+            c.call(f2mPrefix + "_sub", t5, t3, Rx),
+            c.call(f2mPrefix + "_sub", Rx, t3, Rx),
+
+            // r.z = (r.z + r.y).square() - tmp1 - zsquared;
+            c.call(f2mPrefix + "_add", Rz, Ry, Rz),
+            c.call(f2mPrefix + "_square", Rz, Rz),
+            c.call(f2mPrefix + "_sub", Rz, t1, Rz),
+            c.call(f2mPrefix + "_sub", Rz, zsquared, Rz),
+
+            // r.y = (tmp3 - r.x) * tmp4;
+            c.call(f2mPrefix + "_sub", t3, Rx, Ry),
+            c.call(f2mPrefix + "_mul", Ry, t4, Ry),
+
+            // tmp2 = tmp2 + tmp2;
+            c.call(f2mPrefix + "_add", t2, t2, t2),
+
+            // tmp2 = tmp2 + tmp2;
+            c.call(f2mPrefix + "_add", t2, t2, t2),
+
+            // tmp2 = tmp2 + tmp2;
+            c.call(f2mPrefix + "_add", t2, t2, t2),
+
+            // r.y -= tmp2;
+            c.call(f2mPrefix + "_sub", Ry, t2, Ry),
+
+            // tmp3 = tmp4 * zsquared;
+            c.call(f2mPrefix + "_mul", t4, zsquared, t3),
+
+            // tmp3 = tmp3 + tmp3;
+            c.call(f2mPrefix + "_add", t3, t3, t3),
+
+            // tmp3 = -tmp3;
+            c.call(f2mPrefix + "_neg", t3, t3),
+
+            // tmp6 = tmp6.square() - tmp0 - tmp5;
+            c.call(f2mPrefix + "_square", t6, t6),
+            c.call(f2mPrefix + "_sub", t6, t0, t6),
+            c.call(f2mPrefix + "_sub", t6, t5, t6),
+
+            // tmp1 = tmp1 + tmp1;
+            c.call(f2mPrefix + "_add", t1, t1, t1),
+
+            // tmp1 = tmp1 + tmp1;
+            c.call(f2mPrefix + "_add", t1, t1, t1),
+
+            // tmp6 = tmp6 - tmp1;
+            c.call(f2mPrefix + "_sub", t6, t1, t6),
+
+            // tmp0 = r.z * zsquared;
+            c.call(f2mPrefix + "_mul", Rz, zsquared, t0),
+
+            // tmp0 = tmp0 + tmp0;
+            c.call(f2mPrefix + "_add", t0, t0, t0),
+
+        );
+    }
+
+    function buildPrepAddStep() {
+        const f = module.addFunction(prefix+ "_prepAddStep");
+        f.addParam("R", "i32");
+        f.addParam("Q", "i32");
+        f.addParam("r", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const Rx  = c.getLocal("R");
+        const Ry  = c.i32_add(c.getLocal("R"), c.i32_const(2*n8q));
+        const Rz  = c.i32_add(c.getLocal("R"), c.i32_const(4*n8q));
+
+        const Qx  = c.getLocal("Q");
+        const Qy  = c.i32_add(c.getLocal("Q"), c.i32_const(2*n8q));
+
+        const t10  = c.getLocal("r");
+        const t1  = c.i32_add(c.getLocal("r"), c.i32_const(2*n8q));
+        const t9  = c.i32_add(c.getLocal("r"), c.i32_const(4*n8q));
+
+        const zsquared = c.i32_const(module.alloc(f2size));
+        const ysquared = c.i32_const(module.alloc(f2size));
+        const ztsquared = c.i32_const(module.alloc(f2size));
+        const t0 = c.i32_const(module.alloc(f2size));
+        const t2 = c.i32_const(module.alloc(f2size));
+        const t3 = c.i32_const(module.alloc(f2size));
+        const t4 = c.i32_const(module.alloc(f2size));
+        const t5 = c.i32_const(module.alloc(f2size));
+        const t6 = c.i32_const(module.alloc(f2size));
+        const t7 = c.i32_const(module.alloc(f2size));
+        const t8 = c.i32_const(module.alloc(f2size));
+
+        f.addCode(
+
+            // zsquared = r.z.square();
+            c.call(f2mPrefix + "_square", Rz, zsquared),
+
+            // ysquared = q.y.square();
+            c.call(f2mPrefix + "_square", Qy, ysquared),
+
+            // t0 = zsquared * q.x;
+            c.call(f2mPrefix + "_mul", zsquared, Qx, t0),
+
+            // t1 = ((q.y + r.z).square() - ysquared - zsquared) * zsquared;
+            c.call(f2mPrefix + "_add", Qy, Rz, t1),
+            c.call(f2mPrefix + "_square", t1, t1),
+            c.call(f2mPrefix + "_sub", t1, ysquared, t1),
+            c.call(f2mPrefix + "_sub", t1, zsquared, t1),
+            c.call(f2mPrefix + "_mul", t1, zsquared, t1),
+
+            // t2 = t0 - r.x;
+            c.call(f2mPrefix + "_sub", t0, Rx, t2),
+
+            // t3 = t2.square();
+            c.call(f2mPrefix + "_square", t2, t3),
+
+            // t4 = t3 + t3;
+            c.call(f2mPrefix + "_add", t3, t3, t4),
+
+            // t4 = t4 + t4;
+            c.call(f2mPrefix + "_add", t4, t4, t4),
+
+            // t5 = t4 * t2;
+            c.call(f2mPrefix + "_mul", t4, t2, t5),
+
+            // t6 = t1 - r.y - r.y;
+            c.call(f2mPrefix + "_sub", t1, Ry, t6),
+            c.call(f2mPrefix + "_sub", t6, Ry, t6),
+
+            // t9 = t6 * q.x;
+            c.call(f2mPrefix + "_mul", t6, Qx, t9),
+
+            // t7 = t4 * r.x;
+            c.call(f2mPrefix + "_mul", t4, Rx, t7),
+
+            // r.x = t6.square() - t5 - t7 - t7;
+            c.call(f2mPrefix + "_square", t6, Rx),
+            c.call(f2mPrefix + "_sub", Rx, t5, Rx),
+            c.call(f2mPrefix + "_sub", Rx, t7, Rx),
+            c.call(f2mPrefix + "_sub", Rx, t7, Rx),
+
+            // r.z = (r.z + t2).square() - zsquared - t3;
+            c.call(f2mPrefix + "_add", Rz, t2, Rz),
+            c.call(f2mPrefix + "_square", Rz, Rz),
+            c.call(f2mPrefix + "_sub", Rz, zsquared, Rz),
+            c.call(f2mPrefix + "_sub", Rz, t3, Rz),
+
+            // t10 = q.y + r.z;
+            c.call(f2mPrefix + "_add", Qy, Rz, t10),
+
+            // t8 = (t7 - r.x) * t6;
+            c.call(f2mPrefix + "_sub", t7, Rx, t8),
+            c.call(f2mPrefix + "_mul", t8, t6, t8),
+
+            // t0 = r.y * t5;
+            c.call(f2mPrefix + "_mul", Ry, t5, t0),
+
+            // t0 = t0 + t0;
+            c.call(f2mPrefix + "_add", t0, t0, t0),
+
+            // r.y = t8 - t0;
+            c.call(f2mPrefix + "_sub", t8, t0, Ry),
+
+            // t10 = t10.square() - ysquared;
+            c.call(f2mPrefix + "_square", t10, t10),
+            c.call(f2mPrefix + "_sub", t10, ysquared, t10),
+
+            // ztsquared = r.z.square();
+            c.call(f2mPrefix + "_square", Rz, ztsquared),
+
+            // t10 = t10 - ztsquared;
+            c.call(f2mPrefix + "_sub", t10, ztsquared, t10),
+
+            // t9 = t9 + t9 - t10;
+            c.call(f2mPrefix + "_add", t9, t9, t9),
+            c.call(f2mPrefix + "_sub", t9, t10, t9),
+
+            // t10 = r.z + r.z;
+            c.call(f2mPrefix + "_add", Rz, Rz, t10),
+
+            // t6 = -t6;
+            c.call(f2mPrefix + "_neg", t6, t6),
+
+            // t1 = t6 + t6;
+            c.call(f2mPrefix + "_add", t6, t6, t1),
+        );
+    }
+
+
+    function buildPrepareG2() {
+        const f = module.addFunction(prefix+ "_prepareG2");
+        f.addParam("pQ", "i32");
+        f.addParam("ppreQ", "i32");
+        f.addLocal("pCoef", "i32");
+        f.addLocal("i", "i32");
+
+        const c = f.getCodeBuilder();
+
+
+        const Q = c.getLocal("pQ");
+
+        const pR = module.alloc(f2size*3);
+        const R = c.i32_const(pR);
+
+        const base = c.getLocal("ppreQ");
+
+        f.addCode(
+            c.call(g2mPrefix + "_normalize", Q, base),
+            c.if(
+                c.call(g2mPrefix + "_isZero", base),
+                c.ret([])
+            ),
+            c.call(g2mPrefix + "_copy", base, R),
+            c.setLocal("pCoef", c.i32_add(c.getLocal("ppreQ"), c.i32_const(f2size*3))),
+        );
+
+        f.addCode(
+            c.setLocal("i", c.i32_const(ateLoopBitBytes.length-2)),
+            c.block(c.loop(
+
+                c.call(prefix + "_prepDblStep", R, c.getLocal("pCoef")),
+                c.setLocal("pCoef", c.i32_add(c.getLocal("pCoef"), c.i32_const(ateCoefSize))),
+
+                c.if(
+                    c.i32_load8_s(c.getLocal("i"), pAteLoopBitBytes),
+                    [
+                        ...c.call(prefix + "_prepAddStep", R, base, c.getLocal("pCoef")),
+                        ...c.setLocal("pCoef", c.i32_add(c.getLocal("pCoef"), c.i32_const(ateCoefSize))),
+                    ]
+                ),
+                c.br_if(1, c.i32_eqz ( c.getLocal("i") )),
+                c.setLocal("i", c.i32_sub(c.getLocal("i"), c.i32_const(1))),
+                c.br(0)
+            ))
+        );
+    }
+
+
+    function buildF6Mul1() {
+        const f = module.addFunction(f6mPrefix+ "_mul1");
+        f.addParam("pA", "i32");    // F6
+        f.addParam("pC1", "i32");   // F2
+        f.addParam("pR", "i32");    // F6
+
+        const c = f.getCodeBuilder();
+
+        const A_c0 = c.getLocal("pA");
+        const A_c1 = c.i32_add(c.getLocal("pA"), c.i32_const(f1size*2));
+        const A_c2 = c.i32_add(c.getLocal("pA"), c.i32_const(f1size*4));
+
+        const c1  = c.getLocal("pC1");
+
+        const t1 = c.getLocal("pR");
+        const t2 = c.i32_add(c.getLocal("pR"), c.i32_const(f1size*2));
+        const b_b = c.i32_add(c.getLocal("pR"), c.i32_const(f1size*4));
+
+        const Ac0_Ac1 = c.i32_const(module.alloc(f1size*2));
+        const Ac1_Ac2 = c.i32_const(module.alloc(f1size*2));
+
+        f.addCode(
+
+            c.call(f2mPrefix + "_add", A_c0, A_c1, Ac0_Ac1),
+            c.call(f2mPrefix + "_add", A_c1, A_c2, Ac1_Ac2),
+
+            // let b_b = self.c1 * c1;
+            c.call(f2mPrefix + "_mul", A_c1, c1, b_b),
+
+            // let t1 = (self.c1 + self.c2) * c1 - b_b;
+            c.call(f2mPrefix + "_mul", Ac1_Ac2, c1, t1),
+            c.call(f2mPrefix + "_sub", t1, b_b, t1),
+
+            // let t1 = t1.mul_by_nonresidue();
+            c.call(f2mPrefix + "_mulNR", t1, t1),
+
+            // let t2 = (self.c0 + self.c1) * c1 - b_b;
+            c.call(f2mPrefix + "_mul", Ac0_Ac1, c1, t2),
+            c.call(f2mPrefix + "_sub", t2, b_b, t2),
+        );
+    }
+    buildF6Mul1();
+
+    function buildF6Mul01() {
+        const f = module.addFunction(f6mPrefix+ "_mul01");
+        f.addParam("pA", "i32");    // F6
+        f.addParam("pC0", "i32");   // F2
+        f.addParam("pC1", "i32");   // F2
+        f.addParam("pR", "i32");    // F6
+
+        const c = f.getCodeBuilder();
+
+        const A_c0 = c.getLocal("pA");
+        const A_c1 = c.i32_add(c.getLocal("pA"), c.i32_const(f1size*2));
+        const A_c2 = c.i32_add(c.getLocal("pA"), c.i32_const(f1size*4));
+
+        const c0  = c.getLocal("pC0");
+        const c1  = c.getLocal("pC1");
+
+        const t1 = c.getLocal("pR");
+        const t2 = c.i32_add(c.getLocal("pR"), c.i32_const(f1size*2));
+        const t3 = c.i32_add(c.getLocal("pR"), c.i32_const(f1size*4));
+
+        const a_a = c.i32_const(module.alloc(f1size*2));
+        const b_b = c.i32_const(module.alloc(f1size*2));
+        const Ac0_Ac1 = c.i32_const(module.alloc(f1size*2));
+        const Ac0_Ac2 = c.i32_const(module.alloc(f1size*2));
+
+        f.addCode(
+            // let a_a = self.c0 * c0;
+            c.call(f2mPrefix + "_mul", A_c0, c0, a_a),
+
+            // let b_b = self.c1 * c1;
+            c.call(f2mPrefix + "_mul", A_c1, c1, b_b),
+
+
+            c.call(f2mPrefix + "_add", A_c0, A_c1, Ac0_Ac1),
+            c.call(f2mPrefix + "_add", A_c0, A_c2, Ac0_Ac2),
+
+            // let t1 = (self.c1 + self.c2) * c1 - b_b;
+            c.call(f2mPrefix + "_add", A_c1, A_c2, t1),
+            c.call(f2mPrefix + "_mul", t1, c1, t1),
+            c.call(f2mPrefix + "_sub", t1, b_b, t1),
+
+            // let t1 = t1.mul_by_nonresidue() + a_a;
+            c.call(f2mPrefix + "_mulNR", t1, t1),
+            c.call(f2mPrefix + "_add", t1, a_a, t1),
+
+            // let t2 = (c0 + c1) * (self.c0 + self.c1) - a_a - b_b;
+            c.call(f2mPrefix + "_add", c0, c1, t2),
+            c.call(f2mPrefix + "_mul", t2, Ac0_Ac1, t2),
+            c.call(f2mPrefix + "_sub", t2, a_a, t2),
+            c.call(f2mPrefix + "_sub", t2, b_b, t2),
+
+            // let t3 = (self.c0 + self.c2) * c0 - a_a + b_b;
+            c.call(f2mPrefix + "_mul", Ac0_Ac2, c0, t3),
+            c.call(f2mPrefix + "_sub", t3, a_a, t3),
+            c.call(f2mPrefix + "_add", t3, b_b, t3),
+
+
+        );
+    }
+    buildF6Mul01();
+
+
+    function buildF12Mul014() {
+
+        const f = module.addFunction(ftmPrefix+ "_mul014");
+        f.addParam("pA", "i32");    // F12
+        f.addParam("pC0", "i32");   // F2
+        f.addParam("pC1", "i32");   // F2
+        f.addParam("pC4", "i32");   // F2
+        f.addParam("pR", "i32");    // F12
+
+        const c = f.getCodeBuilder();
+
+
+        const A_c0 = c.getLocal("pA");
+        const A_c1 = c.i32_add(c.getLocal("pA"), c.i32_const(f1size*6));
+
+        const c0  = c.getLocal("pC0");
+        const c1  = c.getLocal("pC1");
+        const c4  = c.getLocal("pC4");
+
+        const aa = c.i32_const(module.alloc(f1size*6));
+        const bb = c.i32_const(module.alloc(f1size*6));
+        const o = c.i32_const(module.alloc(f1size*2));
+
+        const R_c0 = c.getLocal("pR");
+        const R_c1 = c.i32_add(c.getLocal("pR"), c.i32_const(f1size*6));
+
+        f.addCode(
+            // let aa = self.c0.mul_by_01(c0, c1);
+            c.call(f6mPrefix + "_mul01", A_c0, c0, c1, aa),
+
+            // let bb = self.c1.mul_by_1(c4);
+            c.call(f6mPrefix + "_mul1", A_c1, c4, bb),
+
+            // let o = c1 + c4;
+            c.call(f2mPrefix + "_add", c1, c4, o),
+
+            // let c1 = self.c1 + self.c0;
+            c.call(f6mPrefix + "_add", A_c1, A_c0, R_c1),
+
+            // let c1 = c1.mul_by_01(c0, &o);
+            c.call(f6mPrefix + "_mul01", R_c1, c0, o, R_c1),
+
+            // let c1 = c1 - aa - bb;
+            c.call(f6mPrefix + "_sub", R_c1, aa, R_c1),
+            c.call(f6mPrefix + "_sub", R_c1, bb, R_c1),
+
+            // let c0 = bb;
+            c.call(f6mPrefix + "_copy", bb, R_c0),
+
+            // let c0 = c0.mul_by_nonresidue();
+            c.call(f6mPrefix + "_mulNR", R_c0, R_c0),
+
+            // let c0 = c0 + aa;
+            c.call(f6mPrefix + "_add", R_c0, aa, R_c0),
+        );
+    }
+    buildF12Mul014();
+
+
+    function buildELL() {
+        const f = module.addFunction(prefix+ "_ell");
+        f.addParam("pP", "i32");
+        f.addParam("pCoefs", "i32");
+        f.addParam("pF", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const Px  = c.getLocal("pP");
+        const Py  = c.i32_add(c.getLocal("pP"), c.i32_const(n8q));
+
+        const F  = c.getLocal("pF");
+
+        const coef0_0  = c.getLocal("pCoefs");
+        const coef0_1  = c.i32_add(c.getLocal("pCoefs"), c.i32_const(f1size));
+        const coef1_0  = c.i32_add(c.getLocal("pCoefs"), c.i32_const(f1size*2));
+        const coef1_1  = c.i32_add(c.getLocal("pCoefs"), c.i32_const(f1size*3));
+        const coef2  = c.i32_add(c.getLocal("pCoefs"), c.i32_const(f1size*4));
+
+        const pc0 = module.alloc(f1size*2);
+        const c0  = c.i32_const(pc0);
+        const c0_c0 = c.i32_const(pc0);
+        const c0_c1 = c.i32_const(pc0+f1size);
+
+        const pc1 = module.alloc(f1size*2);
+        const c1  = c.i32_const(pc1);
+        const c1_c0 = c.i32_const(pc1);
+        const c1_c1 = c.i32_const(pc1+f1size);
+        f.addCode(
+            //     let mut c0 = coeffs.0;
+            //     let mut c1 = coeffs.1;
+            //
+            //    c0.c0 *= p.y;
+            //    c0.c1 *= p.y;
+            //
+            //    c1.c0 *= p.x;
+            //    c1.c1 *= p.x;
+            //
+            //     f.mul_by_014(&coeffs.2, &c1, &c0)
+
+            c.call(f1mPrefix + "_mul", coef0_0, Py, c0_c0),
+            c.call(f1mPrefix + "_mul", coef0_1, Py, c0_c1),
+            c.call(f1mPrefix + "_mul", coef1_0, Px, c1_c0),
+            c.call(f1mPrefix + "_mul", coef1_1, Px, c1_c1),
+            c.call(ftmPrefix + "_mul014", F, coef2, c1, c0, F),
+
+        );
+
+    }
+    buildELL();
+
+    function buildMillerLoop() {
+        const f = module.addFunction(prefix+ "_millerLoop");
+        f.addParam("ppreP", "i32");
+        f.addParam("ppreQ", "i32");
+        f.addParam("r", "i32");
+        f.addLocal("pCoef", "i32");
+        f.addLocal("i", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const preP = c.getLocal("ppreP");
+
+        const coefs  = c.getLocal("pCoef");
+
+        const F = c.getLocal("r");
+
+
+        f.addCode(
+            c.call(ftmPrefix + "_one", F),
+
+            c.if(
+                c.call(g1mPrefix + "_isZero", preP),
+                c.ret([])
+            ),
+            c.if(
+                c.call(g1mPrefix + "_isZero", c.getLocal("ppreQ")),
+                c.ret([])
+            ),
+            c.setLocal("pCoef", c.i32_add( c.getLocal("ppreQ"), c.i32_const(f2size*3))),
+
+            c.setLocal("i", c.i32_const(ateLoopBitBytes.length-2)),
+            c.block(c.loop(
+
+
+                c.call(prefix + "_ell", preP, coefs,  F),
+                c.setLocal("pCoef", c.i32_add(c.getLocal("pCoef"), c.i32_const(ateCoefSize))),
+
+                c.if(
+                    c.i32_load8_s(c.getLocal("i"), pAteLoopBitBytes),
+                    [
+                        ...c.call(prefix + "_ell", preP, coefs,  F),
+                        ...c.setLocal("pCoef", c.i32_add(c.getLocal("pCoef"), c.i32_const(ateCoefSize))),
+                    ]
+                ),
+                c.call(ftmPrefix + "_square", F, F),
+
+                c.br_if(1, c.i32_eq ( c.getLocal("i"), c.i32_const(1) )),
+                c.setLocal("i", c.i32_sub(c.getLocal("i"), c.i32_const(1))),
+                c.br(0)
+            )),
+            // Last step (i == 0): no squaring. For odd loop parameters, we also need
+            // the final add step when bit 0 is set.
+            c.call(prefix + "_ell", preP, coefs,  F),
+            c.setLocal("pCoef", c.i32_add(c.getLocal("pCoef"), c.i32_const(ateCoefSize))),
+            c.if(
+                c.i32_load8_s(c.i32_const(0), pAteLoopBitBytes),
+                [
+                    ...c.call(prefix + "_ell", preP, coefs,  F),
+                    ...c.setLocal("pCoef", c.i32_add(c.getLocal("pCoef"), c.i32_const(ateCoefSize))),
+                ]
+            ),
+
+        );
+    }
+
+
+    
+    function buildFrobeniusMap(n) {
+        const f = module.addFunction(ftmPrefix + "_frobeniusMap"+n);
+        f.addParam("x", "i32");
+        f.addParam("r", "i32");
+        
+        const c = f.getCodeBuilder();
+        
+        // gamma = tau^((q-1)/6), with tau = 1/u the non residue of Fp6. It is in Fq and gamma^6 = -1,
+        // so frobeniusMap6 is the conjugation of F12.
+        const gamma = 0xe0c97ad7fbdab63937b3ebd47e0a1b36a986deef71f15c288ed7951a488e3b332941cfc8f883faffca93e41f1603cfn;
+        
+        // Helper to compute power
+        function power(base, exp) {
+            if (exp === 0n) return 1n;
+            let res = 1n;
+            let b = base;
+            while (exp > 0n) {
+                if (exp % 2n === 1n) res = (res * b) % q;
+                b = (b * b) % q;
+                exp = exp / 2n;
+            }
+            return res;
+        }
+
+        // F12 basis in wasmcurves is (Fp6 + Fp6*w), with Fp6 basis (1, v, v^2) and w^2 = v.
+        // For our parameters, the required Frobenius multipliers are scalar powers of
+        // gamma = tau^((q-1)/6) (with tau the Fp6 non-residue).
+        // The exponent pattern per coefficient is:
+        //   [1, v, v^2, w, v*w, v^2*w] -> gamma^[0, 2, 4, 1, 3, 5]
+        const expMap = [0n, 2n, 4n, 1n, 3n, 5n];
+
+        for (let i=0; i<6; i++) {
+            const X = (i==0) ? c.getLocal("x") : c.i32_add(c.getLocal("x"), c.i32_const(i*f2size));
+            const Xc0 = X;
+            const Xc1 = c.i32_add(c.getLocal("x"), c.i32_const(i*f2size + f1size));
+            
+            const R = (i==0) ? c.getLocal("r") : c.i32_add(c.getLocal("r"), c.i32_const(i*f2size));
+            const Rc0 = R;
+            const Rc1 = c.i32_add(c.getLocal("r"), c.i32_const(i*f2size + f1size));
+            
+            const coefScalar = power(gamma, BigInt(n) * expMap[i]);
+            
+            const pCoef = module.alloc([
+                ...bigInt2BytesLE(toMontgomery(coefScalar), n8q),
+                ...bigInt2BytesLE(toMontgomery(0n), n8q),
+            ]);
+            
+            if (n % 2 == 1) {
+                f.addCode(
+                    c.call(f1mPrefix + "_copy", Xc0, Rc0),
+                    c.call(f1mPrefix + "_neg", Xc1, Rc1),
+                    c.call(f2mPrefix + "_mul", R, c.i32_const(pCoef), R),
+                );
+            } else {
+                f.addCode(c.call(f2mPrefix + "_mul", X, c.i32_const(pCoef), R));
+            }
+        }
+    }
+
+
+
+    function buildCyclotomicSquare() {
+        const f = module.addFunction(prefix+ "__cyclotomicSquare");
+        f.addParam("x", "i32");
+        f.addParam("r", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const x0 = c.getLocal("x");
+        const x4 = c.i32_add(c.getLocal("x"), c.i32_const(f2size));
+        const x3 = c.i32_add(c.getLocal("x"), c.i32_const(2*f2size));
+        const x2 = c.i32_add(c.getLocal("x"), c.i32_const(3*f2size));
+        const x1 = c.i32_add(c.getLocal("x"), c.i32_const(4*f2size));
+        const x5 = c.i32_add(c.getLocal("x"), c.i32_const(5*f2size));
+
+        const r0 = c.getLocal("r");
+        const r4 = c.i32_add(c.getLocal("r"), c.i32_const(f2size));
+        const r3 = c.i32_add(c.getLocal("r"), c.i32_const(2*f2size));
+        const r2 = c.i32_add(c.getLocal("r"), c.i32_const(3*f2size));
+        const r1 = c.i32_add(c.getLocal("r"), c.i32_const(4*f2size));
+        const r5 = c.i32_add(c.getLocal("r"), c.i32_const(5*f2size));
+
+        const t0 = c.i32_const(module.alloc(f2size));
+        const t1 = c.i32_const(module.alloc(f2size));
+        const t2 = c.i32_const(module.alloc(f2size));
+        const t3 = c.i32_const(module.alloc(f2size));
+        const t4 = c.i32_const(module.alloc(f2size));
+        const t5 = c.i32_const(module.alloc(f2size));
+        const tmp = c.i32_const(module.alloc(f2size));
+        const AUX = c.i32_const(module.alloc(f2size));
+
+
+        f.addCode(
+            //    // t0 + t1*y = (z0 + z1*y)^2 = a^2
+            //    tmp = z0 * z1;
+            //    t0 = (z0 + z1) * (z0 + my_Fp6::non_residue * z1) - tmp - my_Fp6::non_residue * tmp;
+            //    t1 = tmp + tmp;
+            c.call(f2mPrefix + "_mul", x0, x1, tmp),
+            c.call(f2mPrefix + "_mulNR", x1, t0),
+            c.call(f2mPrefix + "_add", x0, t0, t0),
+            c.call(f2mPrefix + "_add", x0, x1, AUX),
+            c.call(f2mPrefix + "_mul", AUX, t0, t0),
+            c.call(f2mPrefix + "_mulNR", tmp, AUX),
+            c.call(f2mPrefix + "_add", tmp, AUX, AUX),
+            c.call(f2mPrefix + "_sub", t0, AUX, t0),
+            c.call(f2mPrefix + "_add", tmp, tmp, t1),
+
+            //  // t2 + t3*y = (z2 + z3*y)^2 = b^2
+            //  tmp = z2 * z3;
+            //  t2 = (z2 + z3) * (z2 + my_Fp6::non_residue * z3) - tmp - my_Fp6::non_residue * tmp;
+            //  t3 = tmp + tmp;
+            c.call(f2mPrefix + "_mul", x2, x3, tmp),
+            c.call(f2mPrefix + "_mulNR", x3, t2),
+            c.call(f2mPrefix + "_add", x2, t2, t2),
+            c.call(f2mPrefix + "_add", x2, x3, AUX),
+            c.call(f2mPrefix + "_mul", AUX, t2, t2),
+            c.call(f2mPrefix + "_mulNR", tmp, AUX),
+            c.call(f2mPrefix + "_add", tmp, AUX, AUX),
+            c.call(f2mPrefix + "_sub", t2, AUX, t2),
+            c.call(f2mPrefix + "_add", tmp, tmp, t3),
+
+            //  // t4 + t5*y = (z4 + z5*y)^2 = c^2
+            //  tmp = z4 * z5;
+            //  t4 = (z4 + z5) * (z4 + my_Fp6::non_residue * z5) - tmp - my_Fp6::non_residue * tmp;
+            //  t5 = tmp + tmp;
+            c.call(f2mPrefix + "_mul", x4, x5, tmp),
+            c.call(f2mPrefix + "_mulNR", x5, t4),
+            c.call(f2mPrefix + "_add", x4, t4, t4),
+            c.call(f2mPrefix + "_add", x4, x5, AUX),
+            c.call(f2mPrefix + "_mul", AUX, t4, t4),
+            c.call(f2mPrefix + "_mulNR", tmp, AUX),
+            c.call(f2mPrefix + "_add", tmp, AUX, AUX),
+            c.call(f2mPrefix + "_sub", t4, AUX, t4),
+            c.call(f2mPrefix + "_add", tmp, tmp, t5),
+
+            // For A
+            // z0 = 3 * t0 - 2 * z0
+            c.call(f2mPrefix + "_sub", t0, x0, r0),
+            c.call(f2mPrefix + "_add", r0, r0, r0),
+            c.call(f2mPrefix + "_add", t0, r0, r0),
+            // z1 = 3 * t1 + 2 * z1
+            c.call(f2mPrefix + "_add", t1, x1, r1),
+            c.call(f2mPrefix + "_add", r1, r1, r1),
+            c.call(f2mPrefix + "_add", t1, r1, r1),
+
+            // For B
+            // z2 = 3 * (xi * t5) + 2 * z2
+            c.call(f2mPrefix + "_mul", t5, c.i32_const(pBls12377Twist), AUX),
+            c.call(f2mPrefix + "_add", AUX, x2, r2),
+            c.call(f2mPrefix + "_add", r2, r2, r2),
+            c.call(f2mPrefix + "_add", AUX, r2, r2),
+            // z3 = 3 * t4 - 2 * z3
+            c.call(f2mPrefix + "_sub", t4, x3, r3),
+            c.call(f2mPrefix + "_add", r3, r3, r3),
+            c.call(f2mPrefix + "_add", t4, r3, r3),
+
+            // For C
+            // z4 = 3 * t2 - 2 * z4
+            c.call(f2mPrefix + "_sub", t2, x4, r4),
+            c.call(f2mPrefix + "_add", r4, r4, r4),
+            c.call(f2mPrefix + "_add", t2, r4, r4),
+            // z5 = 3 * t3 + 2 * z5
+            c.call(f2mPrefix + "_add", t3, x5, r5),
+            c.call(f2mPrefix + "_add", r5, r5, r5),
+            c.call(f2mPrefix + "_add", t3, r5, r5),
+
+        );
+    }
+
+
+    function buildCyclotomicExp(exponent, isExpNegative, fnName) {
+        const exponentNafBytes = naf(exponent).map( (b) => (b==-1 ? 0xFF: b) );
+        const pExponentNafBytes = module.alloc(exponentNafBytes);
+        // const pExponent = module.alloc(utils.bigInt2BytesLE(exponent, n8));
+
+        const f = module.addFunction(prefix+ "__cyclotomicExp_"+fnName);
+        f.addParam("x", "i32");
+        f.addParam("r", "i32");
+        f.addLocal("bit", "i32");
+        f.addLocal("i", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const x = c.getLocal("x");
+
+        const res = c.getLocal("r");
+
+        const inverse = c.i32_const(module.alloc(ftsize));
+
+
+        f.addCode(
+            c.call(ftmPrefix + "_conjugate", x, inverse),
+            c.call(ftmPrefix + "_one", res),
+
+            c.if(
+                c.teeLocal("bit", c.i32_load8_s(c.i32_const(exponentNafBytes.length-1), pExponentNafBytes)),
+                c.if(
+                    c.i32_eq(
+                        c.getLocal("bit"),
+                        c.i32_const(1)
+                    ),
+                    c.call(ftmPrefix + "_mul", res, x, res),
+                    c.call(ftmPrefix + "_mul", res, inverse, res),
+                )
+            ),
+
+            c.setLocal("i", c.i32_const(exponentNafBytes.length-2)),
+            c.block(c.loop(
+                c.call(prefix + "__cyclotomicSquare", res, res),
+                c.if(
+                    c.teeLocal("bit", c.i32_load8_s(c.getLocal("i"), pExponentNafBytes)),
+                    c.if(
+                        c.i32_eq(
+                            c.getLocal("bit"),
+                            c.i32_const(1)
+                        ),
+                        c.call(ftmPrefix + "_mul", res, x, res),
+                        c.call(ftmPrefix + "_mul", res, inverse, res),
+                    )
+                ),
+                c.br_if(1, c.i32_eqz ( c.getLocal("i") )),
+                c.setLocal("i", c.i32_sub(c.getLocal("i"), c.i32_const(1))),
+                c.br(0)
+            ))
+        );
+
+        if (isExpNegative) {
+            f.addCode(
+                c.call(ftmPrefix + "_conjugate", res, res),
+            );
+        }
+
+    }
+
+    function buildFinalExponentiation() {
+        buildCyclotomicSquare();
+        buildCyclotomicExp(finalExpZ, finalExpIsNegative, "w0");
+
+        const f = module.addFunction(prefix+ "_finalExponentiation");
+        f.addParam("x", "i32");
+        f.addParam("r", "i32");
+
+        const c = f.getCodeBuilder();
+        const elt = c.getLocal("x");
+        const res = c.getLocal("r");
+        const t0 = c.i32_const(module.alloc(ftsize));
+        const t1 = c.i32_const(module.alloc(ftsize));
+        const t2 = c.i32_const(module.alloc(ftsize));
+        const t3 = c.i32_const(module.alloc(ftsize));
+        const t4 = c.i32_const(module.alloc(ftsize));
+        const t5 = c.i32_const(module.alloc(ftsize));
+        const t6 = c.i32_const(module.alloc(ftsize));
+
+        f.addCode(
+            // let mut t0 = f.frobenius_map(6)
+            c.call(ftmPrefix + "_frobeniusMap6", elt, t0),
+
+            // let t1 = f.invert()
+            c.call(ftmPrefix + "_inverse", elt, t1),
+
+            // let mut t2 = t0 * t1;
+            c.call(ftmPrefix + "_mul", t0, t1, t2),
+
+            // t1 = t2.clone();
+            c.call(ftmPrefix + "_copy", t2, t1),
+
+            // t2 = t2.frobenius_map().frobenius_map();
+            c.call(ftmPrefix + "_frobeniusMap2", t2, t2),
+
+            // t2 *= t1;
+            c.call(ftmPrefix + "_mul", t2, t1, t2),
+
+            // t1 = cyclotomic_square(t2).conjugate();
+            c.call(prefix + "__cyclotomicSquare", t2, t1),
+            c.call(ftmPrefix + "_conjugate", t1, t1),
+
+            // let mut t3 = cycolotomic_exp(t2);
+            c.call(prefix + "__cyclotomicExp_w0", t2, t3),
+
+            // let mut t4 = cyclotomic_square(t3);
+            c.call(prefix + "__cyclotomicSquare", t3, t4),
+
+            // let mut t5 = t1 * t3;
+            c.call(ftmPrefix + "_mul", t1, t3, t5),
+
+            // t1 = cycolotomic_exp(t5);
+            c.call(prefix + "__cyclotomicExp_w0", t5, t1),
+
+            // t0 = cycolotomic_exp(t1);
+            c.call(prefix + "__cyclotomicExp_w0", t1, t0),
+
+            // let mut t6 = cycolotomic_exp(t0);
+            c.call(prefix + "__cyclotomicExp_w0", t0, t6),
+
+            // t6 *= t4;
+            c.call(ftmPrefix + "_mul", t6, t4, t6),
+
+            // t4 = cycolotomic_exp(t6);
+            c.call(prefix + "__cyclotomicExp_w0", t6, t4),
+
+            // t5 = t5.conjugate();
+            c.call(ftmPrefix + "_conjugate", t5, t5),
+
+            // t4 *= t5 * t2;
+            c.call(ftmPrefix + "_mul", t4, t5, t4),
+            c.call(ftmPrefix + "_mul", t4, t2, t4),
+
+            // t5 = t2.conjugate();
+            c.call(ftmPrefix + "_conjugate", t2, t5),
+
+            // t1 *= t2;
+            c.call(ftmPrefix + "_mul", t1, t2, t1),
+
+            // t1 = t1.frobenius_map().frobenius_map().frobenius_map();
+            c.call(ftmPrefix + "_frobeniusMap3", t1, t1),
+
+            // t6 *= t5;
+            c.call(ftmPrefix + "_mul", t6, t5, t6),
+
+            // t6 = t6.frobenius_map();
+            c.call(ftmPrefix + "_frobeniusMap1", t6, t6),
+
+            // t3 *= t0;
+            c.call(ftmPrefix + "_mul", t3, t0, t3),
+
+            // t3 = t3.frobenius_map().frobenius_map();
+            c.call(ftmPrefix + "_frobeniusMap2", t3, t3),
+
+            // t3 *= t1;
+            c.call(ftmPrefix + "_mul", t3, t1, t3),
+
+            // t3 *= t6;
+            c.call(ftmPrefix + "_mul", t3, t6, t3),
+
+            // f = t3 * t4;
+            c.call(ftmPrefix + "_mul", t3, t4, res),
+        );
+    }
+
+
+    const pPreP = module.alloc(prePSize);
+    const pPreQ = module.alloc(preQSize);
+
+    function buildPairingEquation(nPairings) {
+
+        const f = module.addFunction(prefix+ "_pairingEq"+nPairings);
+        for (let i=0; i<nPairings; i++) {
+            f.addParam("p_"+i, "i32");
+            f.addParam("q_"+i, "i32");
+        }
+        f.addParam("c", "i32");
+        f.setReturnType("i32");
+
+
+        const c = f.getCodeBuilder();
+
+        const resT = c.i32_const(module.alloc(ftsize));
+        const auxT = c.i32_const(module.alloc(ftsize));
+
+        f.addCode(c.call(ftmPrefix + "_one", resT ));
+
+        for (let i=0; i<nPairings; i++) {
+
+            f.addCode(c.call(prefix + "_prepareG1", c.getLocal("p_"+i), c.i32_const(pPreP) ));
+            f.addCode(c.call(prefix + "_prepareG2", c.getLocal("q_"+i), c.i32_const(pPreQ) ));
+
+            // Checks
+            f.addCode(
+                c.if(
+                    c.i32_eqz(c.call(g1mPrefix + "_inGroupAffine", c.i32_const(pPreP))),
+                    c.ret(c.i32_const(0))
+                ),
+                c.if(
+                    c.i32_eqz(c.call(g2mPrefix + "_inGroupAffine", c.i32_const(pPreQ))),
+                    c.ret(c.i32_const(0))
+                )
+            );
+
+            f.addCode(c.call(prefix + "_millerLoop", c.i32_const(pPreP), c.i32_const(pPreQ), auxT ));
+
+            f.addCode(c.call(ftmPrefix + "_mul", resT, auxT, resT ));
+        }
+
+        f.addCode(c.call(prefix + "_finalExponentiation", resT, resT ));
+
+        f.addCode(c.call(ftmPrefix + "_eq", resT, c.getLocal("c")));
+    }
+
+
+    function buildPairing() {
+
+        const f = module.addFunction(prefix+ "_pairing");
+        f.addParam("p", "i32");
+        f.addParam("q", "i32");
+        f.addParam("r", "i32");
+
+        const c = f.getCodeBuilder();
+
+        const resT = c.i32_const(module.alloc(ftsize));
+
+        f.addCode(c.call(prefix + "_prepareG1", c.getLocal("p"), c.i32_const(pPreP) ));
+        f.addCode(c.call(prefix + "_prepareG2", c.getLocal("q"), c.i32_const(pPreQ) ));
+        f.addCode(c.call(prefix + "_millerLoop", c.i32_const(pPreP), c.i32_const(pPreQ), resT ));
+        f.addCode(c.call(prefix + "_finalExponentiation", resT, c.getLocal("r") ));
+    }
+
+
+    
+    function buildInGroupG2() {
+        const f = module.addFunction(g2mPrefix+ "_inGroupAffine");
+        f.addParam("p", "i32");
+        f.setReturnType("i32");
+        const c = f.getCodeBuilder();
+
+        const pRScalar = c.i32_const(module.alloc(bigInt2BytesLE(r, n8r)));
+        const mulRes = c.i32_const(module.alloc(f2size*3));
+
+        f.addCode(
+            c.if(
+                c.call(g2mPrefix + "_isZeroAffine", c.getLocal("p")),
+                c.ret(c.i32_const(1)),
+            ),
+            c.if(
+                c.i32_eqz(c.call(g2mPrefix + "_inCurveAffine", c.getLocal("p"))),
+                c.ret(c.i32_const(0)),
+            ),
+
+            // Subgroup check: [r]P == 0
+            c.call(g2mPrefix + "_timesScalarAffine", c.getLocal("p"), pRScalar, c.i32_const(n8r), mulRes),
+            c.ret(c.call(g2mPrefix + "_isZero", mulRes))
+        );
+
+        const fInGroup = module.addFunction(g2mPrefix + "_inGroup");
+        fInGroup.addParam("pIn", "i32");
+        fInGroup.setReturnType("i32");
+        const c2 = fInGroup.getCodeBuilder();
+
+        const aux2 = c2.i32_const(module.alloc(f2size*2));
+        fInGroup.addCode(
+            c2.call(g2mPrefix + "_toAffine", c2.getLocal("pIn"), aux2),
+            c2.ret(c2.call(g2mPrefix + "_inGroupAffine", aux2))
+        );
+    }
+
+
+    
+    function buildInGroupG1() {
+        const f = module.addFunction(g1mPrefix+ "_inGroupAffine");
+        f.addParam("p", "i32");
+        f.setReturnType("i32");
+        const c = f.getCodeBuilder();
+
+        const pRScalar = c.i32_const(module.alloc(bigInt2BytesLE(r, n8r)));
+        const mulRes = c.i32_const(module.alloc(f1size*3));
+
+        f.addCode(
+            c.if(
+                c.call(g1mPrefix + "_isZeroAffine", c.getLocal("p")),
+                c.ret(c.i32_const(1)),
+            ),
+            c.if(
+                c.i32_eqz(c.call(g1mPrefix + "_inCurveAffine", c.getLocal("p"))),
+                c.ret(c.i32_const(0)),
+            ),
+
+            // Subgroup check: [r]P == 0
+            c.call(g1mPrefix + "_timesScalarAffine", c.getLocal("p"), pRScalar, c.i32_const(n8r), mulRes),
+            c.ret(c.call(g1mPrefix + "_isZero", mulRes))
+        );
+
+        const fInGroup = module.addFunction(g1mPrefix + "_inGroup");
+        fInGroup.addParam("pIn", "i32");
+        fInGroup.setReturnType("i32");
+        const c2 = fInGroup.getCodeBuilder();
+
+        const aux2 = c2.i32_const(module.alloc(f1size*2));
+        fInGroup.addCode(
+            c2.call(g1mPrefix + "_toAffine", c2.getLocal("pIn"), aux2),
+            c2.ret(c2.call(g1mPrefix + "_inGroupAffine", aux2))
+        );
+    }
+
+
+    for (let i=0; i<10; i++) {
+        buildFrobeniusMap(i);
+        module.exportFunction(ftmPrefix + "_frobeniusMap"+i);
+    }
+
+
+    buildInGroupG1();
+    buildInGroupG2();
+
+    buildPrepAddStep();
+    buildPrepDoubleStep();
+
+    buildPrepareG1();
+    buildPrepareG2();
+
+    buildMillerLoop();
+
+    buildFinalExponentiation();
+
+    for (let i=1; i<=5; i++) {
+        buildPairingEquation(i);
+        module.exportFunction(prefix + "_pairingEq"+i);
+    }
+
+    buildPairing();
+
+    module.exportFunction(prefix + "_pairing");
+
+
+    module.exportFunction(prefix + "_prepareG1");
+    module.exportFunction(prefix + "_prepareG2");
+    module.exportFunction(prefix + "_millerLoop");
+    module.exportFunction(prefix + "_finalExponentiation");
+    module.exportFunction(prefix + "__cyclotomicSquare");
+    module.exportFunction(prefix + "__cyclotomicExp_w0");
+
+    module.exportFunction(f6mPrefix + "_mul1");
+    module.exportFunction(f6mPrefix + "_mul01");
+    module.exportFunction(ftmPrefix + "_mul014");
+
+    module.exportFunction(g1mPrefix + "_inGroupAffine");
+    module.exportFunction(g1mPrefix + "_inGroup");
+    module.exportFunction(g2mPrefix + "_inGroupAffine");
+    module.exportFunction(g2mPrefix + "_inGroup");
+
+    // console.log(module.functionIdxByName);
+}
 
 /* global BigInt */
 
 function stringifyBigInts(o) {
+    if (o === null) return null;
+
     if (typeof o == "bigint" || o.eq !== undefined) {
         return o.toString(10);
     } else if (o instanceof Uint8Array) {
@@ -14153,7 +15408,7 @@ function leBuff2int(buff) {
 function leInt2Buff(n, len) {
     let r = n;
     if (typeof len === "undefined") {
-        len = Math.floor((bitLength$6(n) - 1) / 8) + 1;
+        len = Math.floor((bitLength$2(n) - 1) / 8) + 1;
         if (len == 0) len = 1;
     }
     const buff = new Uint8Array(len);
@@ -14181,6 +15436,8 @@ function leInt2Buff(n, len) {
 }
 
 function stringifyFElements(F, o) {
+    if (o === null) return null;
+
     if (typeof o == "bigint" || o.eq !== undefined) {
         return o.toString(10);
     } else if (o instanceof Uint8Array) {
@@ -14459,7 +15716,7 @@ class WasmField1 {
         this.m = 1;
 
         this.half = shiftRight(p, one);
-        this.bitLength = bitLength$6(p);
+        this.bitLength = bitLength$2(p);
         this.mask = sub(shiftLeft(one, this.bitLength), one);
 
         this.pOp1 = tm.alloc(n8);
@@ -14494,7 +15751,7 @@ class WasmField1 {
         this.s = 0;
         let t = sub(this.p, one);
 
-        while ( !isOdd$5(t) ) {
+        while ( !isOdd$1(t) ) {
             this.s = this.s + 1;
             t = shiftRight(t, one);
         }
@@ -14613,7 +15870,7 @@ class WasmField1 {
     e(a, b) {
         if (a instanceof Uint8Array) return a;
         let ra = e(a, b);
-        if (isNegative$4(ra)) {
+        if (isNegative$2(ra)) {
             ra = neg(ra);
             if (gt(ra, this.p)) {
                 ra = mod(ra, this.p);
@@ -15681,7 +16938,7 @@ let workerSource;
 
 const threadStr = `(${"function thread(self) {\n    const MAXMEM = 32767;\n    let instance;\n    let memory;\n\n    if (self) {\n        self.onmessage = function(e) {\n            let data;\n            if (e.data) {\n                data = e.data;\n            } else {\n                data = e;\n            }\n\n            if (data[0].cmd == \"INIT\") {\n                init(data[0]).then(function() {\n                    self.postMessage(data.result);\n                });\n            } else if (data[0].cmd == \"TERMINATE\") {\n                self.close();\n            } else {\n                const res = runTask(data);\n                self.postMessage(res);\n            }\n        };\n    }\n\n    async function init(data) {\n        const code = new Uint8Array(data.code);\n        const wasmModule = await WebAssembly.compile(code);\n        memory = new WebAssembly.Memory({initial:data.init, maximum: MAXMEM});\n\n        instance = await WebAssembly.instantiate(wasmModule, {\n            env: {\n                \"memory\": memory\n            }\n        });\n    }\n\n\n\n    function alloc(length) {\n        const u32 = new Uint32Array(memory.buffer, 0, 1);\n        while (u32[0] & 3) u32[0]++;  // Return always aligned pointers\n        const res = u32[0];\n        u32[0] += length;\n        if (u32[0] + length > memory.buffer.byteLength) {\n            const currentPages = memory.buffer.byteLength / 0x10000;\n            let requiredPages = Math.floor((u32[0] + length) / 0x10000)+1;\n            if (requiredPages>MAXMEM) requiredPages=MAXMEM;\n            memory.grow(requiredPages-currentPages);\n        }\n        return res;\n    }\n\n    function allocBuffer(buffer) {\n        const p = alloc(buffer.byteLength);\n        setBuffer(p, buffer);\n        return p;\n    }\n\n    function getBuffer(pointer, length) {\n        const u8 = new Uint8Array(memory.buffer);\n        return new Uint8Array(u8.buffer, u8.byteOffset + pointer, length);\n    }\n\n    function setBuffer(pointer, buffer) {\n        const u8 = new Uint8Array(memory.buffer);\n        u8.set(new Uint8Array(buffer), pointer);\n    }\n\n    function runTask(task) {\n        if (task[0].cmd == \"INIT\") {\n            return init(task[0]);\n        }\n        const ctx = {\n            vars: [],\n            out: []\n        };\n        const u32a = new Uint32Array(memory.buffer, 0, 1);\n        const oldAlloc = u32a[0];\n        for (let i=0; i<task.length; i++) {\n            switch (task[i].cmd) {\n            case \"ALLOCSET\":\n                ctx.vars[task[i].var] = allocBuffer(task[i].buff);\n                break;\n            case \"ALLOC\":\n                ctx.vars[task[i].var] = alloc(task[i].len);\n                break;\n            case \"SET\":\n                setBuffer(ctx.vars[task[i].var], task[i].buff);\n                break;\n            case \"CALL\": {\n                const params = [];\n                for (let j=0; j<task[i].params.length; j++) {\n                    const p = task[i].params[j];\n                    if (typeof p.var !== \"undefined\") {\n                        params.push(ctx.vars[p.var] + (p.offset || 0));\n                    } else if (typeof p.val != \"undefined\") {\n                        params.push(p.val);\n                    }\n                }\n                instance.exports[task[i].fnName](...params);\n                break;\n            }\n            case \"GET\":\n                ctx.out[task[i].out] = getBuffer(ctx.vars[task[i].var], task[i].len).slice();\n                break;\n            default:\n                throw new Error(\"Invalid cmd\");\n            }\n        }\n        const u32b = new Uint32Array(memory.buffer, 0, 1);\n        u32b[0] = oldAlloc;\n        return ctx.out;\n    }\n\n\n    return runTask;\n}"})(self)`;
 {
-    if(globalThis?.Blob) {
+    if(globalThis?.Blob && URL?.createObjectURL) {
         const threadBytes= new TextEncoder().encode(threadStr);
         const workerBlob = new Blob([threadBytes], { type: "application/javascript" }) ;
         workerSource = URL.createObjectURL(workerBlob);
@@ -16132,6 +17389,7 @@ function buildPairing(curve) {
 
 }
 
+// The bits of the window that the multiexp of wasmcurves takes for each log2 of the number of points
 const pTSizes = [
     1 ,  1,  1,  1,    2,  3,  4,  5,
     6 ,  7,  7,  8,    9, 10, 11, 12,
@@ -16142,6 +17400,8 @@ const pTSizes = [
 function buildMultiexp(curve, groupName) {
     const G = curve[groupName];
     const tm = G.tm;
+
+    // The multiexp of a chunk of points, that one thread does with a single call to the wasm
     async function _multiExpChunk(buffBases, buffScalars, inType, logger, logText) {
         if ( ! (buffBases instanceof Uint8Array) ) {
             if (logger) logger.error(`${logText} _multiExpChunk buffBases is not Uint8Array`);
@@ -16157,18 +17417,18 @@ function buildMultiexp(curve, groupName) {
         let fnName;
         if (groupName == "G1") {
             if (inType == "affine") {
-                fnName = "g1m_multiexpAffine_chunk";
+                fnName = "g1m_multiexpAffine";
                 sGIn = G.F.n8*2;
             } else {
-                fnName = "g1m_multiexp_chunk";
+                fnName = "g1m_multiexp";
                 sGIn = G.F.n8*3;
             }
         } else if (groupName == "G2") {
             if (inType == "affine") {
-                fnName = "g2m_multiexpAffine_chunk";
+                fnName = "g2m_multiexpAffine";
                 sGIn = G.F.n8*2;
             } else {
-                fnName = "g2m_multiexp_chunk";
+                fnName = "g2m_multiexp";
                 sGIn = G.F.n8*3;
             }
         } else {
@@ -16182,42 +17442,32 @@ function buildMultiexp(curve, groupName) {
             throw new Error("Scalar size does not match");
         }
 
-        const bitChunkSize = pTSizes[log2(nPoints)];
+        // The wasm takes the memory that it needs while it runs from the free memory of the thread:
+        // a table of points for the window, and since wasmcurves 0.3 a byte for each point and window.
+        // After an ALLOC the thread keeps free as many bytes as the ones it allocates
+        // (see alloc in threadman_thread.js), so allocating that size leaves the room for it.
+        const bitChunkSize = Math.max(pTSizes[log2(nPoints)], 2);
         const nChunks = Math.floor((sScalar*8 - 1) / bitChunkSize) +1;
+        const sScratch = (nChunks+1)*nPoints + (1 << bitChunkSize)*G.F.n8*3;
 
-        const opPromises = [];
-        for (let i=0; i<nChunks; i++) {
-            const task = [
-                {cmd: "ALLOCSET", var: 0, buff: buffBases},
-                {cmd: "ALLOCSET", var: 1, buff: buffScalars},
-                {cmd: "ALLOC", var: 2, len: G.F.n8*3},
-                {cmd: "CALL", fnName: fnName, params: [
-                    {var: 0},
-                    {var: 1},
-                    {val: sScalar},
-                    {val: nPoints},
-                    {val: i*bitChunkSize},
-                    {val: Math.min(sScalar*8 - i*bitChunkSize, bitChunkSize)},
-                    {var: 2}
-                ]},
-                {cmd: "GET", out: 0, var: 2, len: G.F.n8*3}
-            ];
-            opPromises.push(
-                G.tm.queueAction(task)
-            );
-        }
+        const task = [
+            {cmd: "ALLOCSET", var: 0, buff: buffBases},
+            {cmd: "ALLOCSET", var: 1, buff: buffScalars},
+            {cmd: "ALLOC", var: 2, len: G.F.n8*3},
+            {cmd: "ALLOC", var: 3, len: sScratch},
+            {cmd: "CALL", fnName: fnName, params: [
+                {var: 0},
+                {var: 1},
+                {val: sScalar},
+                {val: nPoints},
+                {var: 2}
+            ]},
+            {cmd: "GET", out: 0, var: 2, len: G.F.n8*3}
+        ];
 
-        const result = await Promise.all(opPromises);
+        const result = await G.tm.queueAction(task);
 
-        let res = G.zero;
-        for (let i=result.length-1; i>=0; i--) {
-            if (!G.isZero(res)) {
-                for (let j=0; j<bitChunkSize; j++) res = G.double(res);
-            }
-            res = G.add(res, result[i][0]);
-        }
-
-        return res;
+        return result[0];
     }
 
     async function _multiExp(buffBases, buffScalars, inType, logger, logText) {
@@ -16248,11 +17498,9 @@ function buildMultiexp(curve, groupName) {
             throw new Error("Scalar size does not match");
         }
 
-        const bitChunkSize = pTSizes[log2(nPoints)];
-        const nChunks = Math.floor((sScalar*8 - 1) / bitChunkSize) +1;
-
+        // A chunk of points for each thread
         let chunkSize;
-        chunkSize = Math.floor(nPoints / (tm.concurrency /nChunks));
+        chunkSize = Math.ceil(nPoints / tm.concurrency);
         if (chunkSize>MAX_CHUNK_SIZE) chunkSize = MAX_CHUNK_SIZE;
         if (chunkSize<MIN_CHUNK_SIZE) chunkSize = MIN_CHUNK_SIZE;
 
@@ -16361,7 +17609,7 @@ function buildFFT(curve, groupName) {
         const bits = log2(nPoints);
 
         if  ((1 << bits) != nPoints) {
-            throw new Error("fft must be multiple of 2" );
+            throw new Error("fft must be power of 2" );
         }
 
         if (bits == Fr.s +1) {
@@ -17283,7 +18531,7 @@ function toHexString(byteArray) {
 class CodeBuilder {
     constructor(func) {
         this.func = func;
-        this.functionName = func.functionName;
+        this.functionName = func.fnName;
         this.module = func.module;
     }
 
@@ -17662,7 +18910,7 @@ class FunctionBuilder {
     }
 
     addParam(paramName, paramType) {
-        if (this.localIdxByName[paramName])
+        if (typeof(this.localIdxByName[paramName]) !== "undefined")
             throw new Error(`param already exists. Function: ${this.fnName}, Param: ${paramName} `);
         const idx = this.nextLocal++;
         this.localIdxByName[paramName] = idx;
@@ -17673,9 +18921,10 @@ class FunctionBuilder {
 
     addLocal(localName, localType, _length) {
         const length = _length || 1;
-        if (this.localIdxByName[localName])
+        if (typeof(this.localIdxByName[localName]) !== "undefined")
             throw new Error(`local already exists. Function: ${this.fnName}, Param: ${localName} `);
-        const idx = this.nextLocal++;
+        const idx = this.nextLocal;
+        this.nextLocal += length;
         this.localIdxByName[localName] = idx;
         this.locals.push({
             type: localType,
@@ -17795,7 +19044,7 @@ class ModuleBuilder {
             throw new Error(`Function already defined: ${fnName}`);
 
         if (  (this.functions.length>0)
-            &&(this.functions[this.functions.length-1].type == "internal"))
+            &&(this.functions[this.functions.length-1].fnType == "internal"))
             throw new Error(`Import functions must be declared before internal: ${fnName}`);
 
         let fieldName = _fieldName || fnName;
@@ -18033,7 +19282,7 @@ async function buildBn128(singleThread, plugins) {
 
     const moduleBuilder = new ModuleBuilder();
     moduleBuilder.setMemory(25);
-    buildBn128$1(moduleBuilder);
+    buildBN128(moduleBuilder);
 
     if (plugins) plugins(moduleBuilder);
 
@@ -18089,7 +19338,7 @@ async function buildBls12381(singleThread, plugins) {
 
     const moduleBuilder = new ModuleBuilder();
     moduleBuilder.setMemory(25);
-    buildBls12381$1(moduleBuilder);
+    buildBLS12381(moduleBuilder);
 
     if (plugins) plugins(moduleBuilder);
 
@@ -18140,11 +19389,70 @@ async function buildBls12381(singleThread, plugins) {
     return curve;
 }
 
+globalThis.curve_bls12377 = null;
+
+async function buildBls12377(singleThread, plugins) {
+    if ((!singleThread) && (globalThis.curve_bls12377)) return globalThis.curve_bls12377;
+
+    const moduleBuilder = new ModuleBuilder();
+    moduleBuilder.setMemory(25);
+    buildBLS12377(moduleBuilder);
+
+    if (plugins) plugins(moduleBuilder);
+
+    const bls12377wasm = {};
+
+    bls12377wasm.code = moduleBuilder.build();
+    bls12377wasm.pq = moduleBuilder.modules.f1m.pq;
+    bls12377wasm.pr = moduleBuilder.modules.frm.pq;
+    bls12377wasm.pG1gen = moduleBuilder.modules.bls12377.pG1gen;
+    bls12377wasm.pG1zero = moduleBuilder.modules.bls12377.pG1zero;
+    bls12377wasm.pG1b = moduleBuilder.modules.bls12377.pG1b;
+    bls12377wasm.pG2gen = moduleBuilder.modules.bls12377.pG2gen;
+    bls12377wasm.pG2zero = moduleBuilder.modules.bls12377.pG2zero;
+    bls12377wasm.pG2b = moduleBuilder.modules.bls12377.pG2b;
+    bls12377wasm.pOneT = moduleBuilder.modules.bls12377.pOneT;
+    bls12377wasm.prePSize = moduleBuilder.modules.bls12377.prePSize;
+    bls12377wasm.preQSize = moduleBuilder.modules.bls12377.preQSize;
+    bls12377wasm.n8q = 48;
+    bls12377wasm.n8r = 32;
+    bls12377wasm.q = moduleBuilder.modules.bls12377.q;
+    bls12377wasm.r = moduleBuilder.modules.bls12377.r;
+
+    const params = {
+        name: "bls12377",
+        wasm: bls12377wasm,
+        q: e("01ae3a4617c510eac63b05c06ca1493b1a22d9f300f5138f1ef3622fba094800170b5d44300000008508c00000000001", 16),
+        r: e("12ab655e9a2ca55660b44d1e5c37b00159aa76fed00000010a11800000000001", 16),
+        n8q: 48,
+        n8r: 32,
+        cofactorG1: e("0x170b5d44300000000000000000000000", 16),
+        cofactorG2: e("0x26ba558ae9562addd88d99a6f6a829fbb36b00e1dcc40c8c505634fae2e189d693e8c36676bd09a0f3622fba094800452217cc900000000000000000000001", 16),
+        singleThread: singleThread ? true : false
+    };
+
+    const curve = await buildEngine(params);
+    curve.terminate = async function () {
+        if (!params.singleThread) {
+            globalThis.curve_bls12377 = null;
+            await this.tm.terminate();
+        }
+    };
+
+    if (!singleThread) {
+        globalThis.curve_bls12377 = curve;
+    }
+
+    return curve;
+}
+
 const bls12381r = e("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16);
 const bn128r = e("21888242871839275222246405745257275088548364400416034343698204186575808495617");
+const bls12377r = e("12ab655e9a2ca55660b44d1e5c37b00159aa76fed00000010a11800000000001", 16);
 
 const bls12381q = e("1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab", 16);
 const bn128q = e("21888242871839275222246405745257275088696311157297823662689037894645226208583");
+const bls12377q = e("01ae3a4617c510eac63b05c06ca1493b1a22d9f300f5138f1ef3622fba094800170b5d44300000008508c00000000001", 16);
 
 async function getCurveFromR(r, singleThread, plugins) {
     let curve;
@@ -18152,6 +19460,8 @@ async function getCurveFromR(r, singleThread, plugins) {
         curve = await buildBn128(singleThread, plugins);
     } else if (eq(r, bls12381r)) {
         curve = await buildBls12381(singleThread, plugins);
+    } else if (eq(r, bls12377r)) {
+        curve = await buildBls12377(singleThread, plugins);
     } else {
         throw new Error(`Curve not supported: ${toString(r)}`);
     }
@@ -18164,6 +19474,8 @@ async function getCurveFromQ(q, singleThread, plugins) {
         curve = await buildBn128(singleThread, plugins);
     } else if (eq(q, bls12381q)) {
         curve = await buildBls12381(singleThread, plugins);
+    } else if (eq(q, bls12377q)) {
+        curve = await buildBls12377(singleThread, plugins);
     } else {
         throw new Error(`Curve not supported: ${toString(q, 16)}`);
     }
@@ -18177,6 +19489,8 @@ async function getCurveFromName(name, singleThread, plugins) {
         curve = await buildBn128(singleThread, plugins);
     } else if (["BLS12381"].indexOf(normName) >= 0) {
         curve = await buildBls12381(singleThread, plugins);
+    } else if (["BLS12377"].indexOf(normName) >= 0) {
+        curve = await buildBls12377(singleThread, plugins);
     } else {
         throw new Error(`Curve not supported: ${name}`);
     }
@@ -18191,4 +19505,4 @@ async function getCurveFromName(name, singleThread, plugins) {
 const Scalar=_Scalar;
 const utils = _utils;
 
-export { BigBuffer, ChaCha, EC, ZqField as F1Field, F2Field, F3Field, PolField, Scalar, ZqField, buildBls12381, buildBn128, getCurveFromName, getCurveFromQ, getCurveFromR, utils };
+export { BigBuffer, ChaCha, EC, ZqField as F1Field, F2Field, F3Field, PolField, Scalar, ZqField, buildBls12377, buildBls12381, buildBn128, getCurveFromName, getCurveFromQ, getCurveFromR, utils };

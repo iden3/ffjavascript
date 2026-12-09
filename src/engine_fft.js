@@ -77,7 +77,7 @@ export default function buildFFT(curve, groupName) {
         const bits = log2(nPoints);
 
         if  ((1 << bits) != nPoints) {
-            throw new Error("fft must be multiple of 2" );
+            throw new Error("fft must be power of 2" );
         }
 
         if (bits == Fr.s +1) {

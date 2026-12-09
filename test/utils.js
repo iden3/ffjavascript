@@ -1,6 +1,7 @@
 import * as chai from "chai";
 import * as ScalarN from "../src/scalar.js";
 import * as utilsN from "../src/utils.js";
+import ZqField from "../src/f1field.js";
 
 const assert = chai.assert;
 
@@ -26,6 +27,37 @@ describe("Utils native", () => {
         const numFromStr = utilsN.unstringifyBigInts(str);
 
         assert(ScalarN.eq(num, numFromStr), true);
+    });
+
+    it("Should stringify bigInt & null", () => {
+        const obj = {
+            num: num,
+            other: null
+        };
+
+        const strObj = utilsN.stringifyBigInts(obj);
+        const objFromStr = utilsN.unstringifyBigInts(strObj);
+
+        assert.deepStrictEqual(obj, objFromStr);
+    });
+
+    it("Should stringify the elements of a field & null", () => {
+        const F = new ZqField(ScalarN.e("21888242871839275222246405745257275088548364400416034343698204186575808495617"));
+        const obj = {
+            num: F.e(num),
+            list: [F.e(3), null],
+            other: null
+        };
+
+        const strObj = utilsN.stringifyFElements(F, obj);
+        assert.deepStrictEqual(strObj, {
+            num: F.e(num).toString(),
+            list: ["3", null],
+            other: null
+        });
+
+        const objFromStr = utilsN.unstringifyFElements(F, strObj);
+        assert.deepStrictEqual(obj, objFromStr);
     });
 
     it("Should generate buffer little-endian without trailing non-zero element", () => {
