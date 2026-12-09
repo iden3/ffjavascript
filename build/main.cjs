@@ -1356,19 +1356,6 @@ class FFT {
 
 
         this.roots = [];
-        /*
-        for (let i=0; i<16; i++) {
-            let r = this.F.one;
-            n = 1 << i;
-            const rootsi = new Array(n);
-            for (let j=0; j<n; j++) {
-                rootsi[j] = r;
-                r = this.F.mul(r, this.w[i]);
-            }
-
-            this.roots.push(rootsi);
-        }
-        */
         this._setRoots(Math.min(s, 15));
     }
 
@@ -1393,7 +1380,7 @@ class FFT {
 
         const m = 1 << bits;
         if (p.length != m) {
-            throw new Error("Size must be multiple of 2");
+            throw new Error("Size must be power of 2");
         }
         const res = __fft(this, p, bits, 0, 1);
         return res;
@@ -1406,7 +1393,7 @@ class FFT {
         this._setRoots(bits);
         const m = 1 << bits;
         if (p.length != m) {
-            throw new Error("Size must be multiple of 2");
+            throw new Error("Size must be power of 2");
         }
         const res =  __fft(this, p, bits, 0, 1);
         const twoinvm = this.F.inv( this.F.mulScalar(this.F.one, m) );
@@ -2771,6 +2758,8 @@ class EC {
 /* global BigInt */
 
 function stringifyBigInts(o) {
+    if (o === null) return null;
+
     if (typeof o == "bigint" || o.eq !== undefined) {
         return o.toString(10);
     } else if (o instanceof Uint8Array) {
@@ -2908,6 +2897,8 @@ function leInt2Buff(n, len) {
 }
 
 function stringifyFElements(F, o) {
+    if (o === null) return null;
+
     if (typeof o == "bigint" || o.eq !== undefined) {
         return o.toString(10);
     } else if (o instanceof Uint8Array) {
@@ -5083,7 +5074,7 @@ function buildFFT(curve, groupName) {
         const bits = log2(nPoints);
 
         if  ((1 << bits) != nPoints) {
-            throw new Error("fft must be multiple of 2" );
+            throw new Error("fft must be power of 2" );
         }
 
         if (bits == Fr.s +1) {
@@ -5942,11 +5933,70 @@ async function buildBls12381(singleThread, plugins) {
     return curve;
 }
 
+globalThis.curve_bls12377 = null;
+
+async function buildBls12377(singleThread, plugins) {
+    if ((!singleThread) && (globalThis.curve_bls12377)) return globalThis.curve_bls12377;
+
+    const moduleBuilder = new wasmbuilder.ModuleBuilder();
+    moduleBuilder.setMemory(25);
+    wasmcurves.buildBls12377(moduleBuilder);
+
+    if (plugins) plugins(moduleBuilder);
+
+    const bls12377wasm = {};
+
+    bls12377wasm.code = moduleBuilder.build();
+    bls12377wasm.pq = moduleBuilder.modules.f1m.pq;
+    bls12377wasm.pr = moduleBuilder.modules.frm.pq;
+    bls12377wasm.pG1gen = moduleBuilder.modules.bls12377.pG1gen;
+    bls12377wasm.pG1zero = moduleBuilder.modules.bls12377.pG1zero;
+    bls12377wasm.pG1b = moduleBuilder.modules.bls12377.pG1b;
+    bls12377wasm.pG2gen = moduleBuilder.modules.bls12377.pG2gen;
+    bls12377wasm.pG2zero = moduleBuilder.modules.bls12377.pG2zero;
+    bls12377wasm.pG2b = moduleBuilder.modules.bls12377.pG2b;
+    bls12377wasm.pOneT = moduleBuilder.modules.bls12377.pOneT;
+    bls12377wasm.prePSize = moduleBuilder.modules.bls12377.prePSize;
+    bls12377wasm.preQSize = moduleBuilder.modules.bls12377.preQSize;
+    bls12377wasm.n8q = 48;
+    bls12377wasm.n8r = 32;
+    bls12377wasm.q = moduleBuilder.modules.bls12377.q;
+    bls12377wasm.r = moduleBuilder.modules.bls12377.r;
+
+    const params = {
+        name: "bls12377",
+        wasm: bls12377wasm,
+        q: e("01ae3a4617c510eac63b05c06ca1493b1a22d9f300f5138f1ef3622fba094800170b5d44300000008508c00000000001", 16),
+        r: e("12ab655e9a2ca55660b44d1e5c37b00159aa76fed00000010a11800000000001", 16),
+        n8q: 48,
+        n8r: 32,
+        cofactorG1: e("0x170b5d44300000000000000000000000", 16),
+        cofactorG2: e("0x26ba558ae9562addd88d99a6f6a829fbb36b00e1dcc40c8c505634fae2e189d693e8c36676bd09a0f3622fba094800452217cc900000000000000000000001", 16),
+        singleThread: singleThread ? true : false
+    };
+
+    const curve = await buildEngine(params);
+    curve.terminate = async function () {
+        if (!params.singleThread) {
+            globalThis.curve_bls12377 = null;
+            await this.tm.terminate();
+        }
+    };
+
+    if (!singleThread) {
+        globalThis.curve_bls12377 = curve;
+    }
+
+    return curve;
+}
+
 const bls12381r = e("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16);
 const bn128r = e("21888242871839275222246405745257275088548364400416034343698204186575808495617");
+const bls12377r = e("12ab655e9a2ca55660b44d1e5c37b00159aa76fed00000010a11800000000001", 16);
 
 const bls12381q = e("1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab", 16);
 const bn128q = e("21888242871839275222246405745257275088696311157297823662689037894645226208583");
+const bls12377q = e("01ae3a4617c510eac63b05c06ca1493b1a22d9f300f5138f1ef3622fba094800170b5d44300000008508c00000000001", 16);
 
 async function getCurveFromR(r, singleThread, plugins) {
     let curve;
@@ -5954,6 +6004,8 @@ async function getCurveFromR(r, singleThread, plugins) {
         curve = await buildBn128(singleThread, plugins);
     } else if (eq(r, bls12381r)) {
         curve = await buildBls12381(singleThread, plugins);
+    } else if (eq(r, bls12377r)) {
+        curve = await buildBls12377(singleThread, plugins);
     } else {
         throw new Error(`Curve not supported: ${toString(r)}`);
     }
@@ -5966,6 +6018,8 @@ async function getCurveFromQ(q, singleThread, plugins) {
         curve = await buildBn128(singleThread, plugins);
     } else if (eq(q, bls12381q)) {
         curve = await buildBls12381(singleThread, plugins);
+    } else if (eq(q, bls12377q)) {
+        curve = await buildBls12377(singleThread, plugins);
     } else {
         throw new Error(`Curve not supported: ${toString(q, 16)}`);
     }
@@ -5979,6 +6033,8 @@ async function getCurveFromName(name, singleThread, plugins) {
         curve = await buildBn128(singleThread, plugins);
     } else if (["BLS12381"].indexOf(normName) >= 0) {
         curve = await buildBls12381(singleThread, plugins);
+    } else if (["BLS12377"].indexOf(normName) >= 0) {
+        curve = await buildBls12377(singleThread, plugins);
     } else {
         throw new Error(`Curve not supported: ${name}`);
     }
@@ -6002,6 +6058,7 @@ exports.F3Field = F3Field;
 exports.PolField = PolField;
 exports.Scalar = Scalar;
 exports.ZqField = ZqField;
+exports.buildBls12377 = buildBls12377;
 exports.buildBls12381 = buildBls12381;
 exports.buildBn128 = buildBn128;
 exports.getCurveFromName = getCurveFromName;
