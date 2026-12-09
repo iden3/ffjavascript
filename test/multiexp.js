@@ -1,11 +1,12 @@
 import * as chai from "chai";
 import buildBn128 from "../src/bn128.js";
 import buildBls12381 from "../src/bls12381.js";
+import buildBls12377 from "../src/bls12377.js";
 
 const assert = chai.assert;
 
 // Compares the multiexp with the sum of the points multiplied one by one
-for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381]]) {
+for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381], ["bls12377", buildBls12377]]) {
     describe(`Multiexp in ${name}`, function () {
         this.timeout(0);
 
