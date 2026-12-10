@@ -42,7 +42,8 @@ for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381],
 
         const random = (i) => (BigInt(i+1)*0x9E3779B97F4A7C15F39CC0605CEDC834n**3n + 0x1234567n) % curve.Fr.p;
 
-        for (const n of [1, 2, 3, 100, 1023, 1024, 1025, 3000]) {
+        // 8 points is the smallest chunk that a thread takes: 9 and 17 points leave a chunk of one point
+        for (const n of [1, 2, 3, 7, 8, 9, 17, 100, 1023, 1024, 1025, 3000]) {
             it(`It should do a multiexp of ${n} points in G1`, async () => {
                 const G1 = curve.G1;
                 const {affine, scalars, expected} = setup(G1, n, curve.Fr.n8, random);
@@ -56,7 +57,7 @@ for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381],
             });
         }
 
-        for (const n of [1, 5, 300]) {
+        for (const n of [1, 5, 9, 17, 300]) {
             it(`It should do a multiexp of ${n} points in G2`, async () => {
                 const G2 = curve.G2;
                 const {affine, scalars, expected} = setup(G2, n, curve.Fr.n8, random);
@@ -69,6 +70,31 @@ for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381],
                 assert(G2.eq(res2, expected));
             });
         }
+
+        it("It should give the points of a small multiexp to all the threads", async () => {
+            const G1 = curve.G1;
+            const tm = curve.tm;
+            // Chunks of 8 points, one for each thread
+            const n = 8*tm.concurrency;
+            const {affine, scalars, expected} = setup(G1, n, curve.Fr.n8, random);
+
+            // Each chunk of points is a task for a thread
+            const queueAction = tm.queueAction;
+            let nTasks = 0;
+            tm.queueAction = function (...args) {
+                nTasks++;
+                return queueAction.apply(this, args);
+            };
+            let res;
+            try {
+                res = await G1.multiExpAffine(affine, scalars);
+            } finally {
+                tm.queueAction = queueAction;
+            }
+
+            assert(G1.eq(res, expected));
+            assert.equal(nTasks, tm.concurrency);
+        });
 
         it("It should do a multiexp with scalars of other sizes", async () => {
             const G1 = curve.G1;
