@@ -4937,7 +4937,10 @@ function buildMultiexp(curve, groupName) {
 
     async function _multiExp(buffBases, buffScalars, inType, logger, logText) {
         const MAX_CHUNK_SIZE = 1 << 22;
-        const MIN_CHUNK_SIZE = 1 << 10;
+        // A thread does the multiexp of a chunk on its own. The chunks are small, so that a multiexp
+        // of few points gives work to all the threads, but not so small that sending a chunk to
+        // a thread costs as much as doing it
+        const MIN_CHUNK_SIZE = 1 << 3;
         let sGIn;
 
         if (groupName == "G1") {
