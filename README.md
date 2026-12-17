@@ -27,16 +27,17 @@ module.exports = {
 
 ### Bundling without the optional wasm toolchain
 
-`wasmbuilder` and `wasmcurves` are optional dependencies. The prebuilt curves never load them: they are only needed to build a curve with custom wasm plugins (the `plugins` argument of `buildBn128`, `buildBls12381` and `getCurveFromR`). The code still names them in a dynamic `import()`, which a bundler resolves at build time. If you install with `--omit=optional`, or don't use plugins and want them out of your build output (about 210 KB minified, emitted as lazy chunks), alias both packages to a stub:
+`wasmbuilder` and `wasmcurves` are optional dependencies. bn128 and BLS12-381 have prebuilt wasm and never load them: they are only needed to build BLS12-377, which has no prebuilt wasm, or a curve with custom wasm plugins (the `plugins` argument of `buildBn128`, `buildBls12381`, `buildBls12377` and `getCurveFromR`). The code still names them in a dynamic `import()`, which a bundler resolves at build time. If you install with `--omit=optional`, or use neither BLS12-377 nor plugins and want them out of your build output (about 210 KB minified, emitted as lazy chunks), alias both packages to a stub:
 
 ```javascript
 // wasm-toolchain-stub.js
 const unavailable = () => {
-  throw new Error("custom curve plugins need wasmbuilder and wasmcurves, which this bundle leaves out");
+  throw new Error("BLS12-377 and custom curve plugins need wasmbuilder and wasmcurves, which this bundle leaves out");
 };
 export class ModuleBuilder { constructor() { unavailable(); } }
 export const buildBn128 = unavailable;
 export const buildBls12381 = unavailable;
+export const buildBls12377 = unavailable;
 ```
 
 ```javascript

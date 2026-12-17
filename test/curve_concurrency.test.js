@@ -1,6 +1,7 @@
 import { assert } from "chai";
 import buildBn128 from "../src/bn128.js";
 import buildBls12381 from "../src/bls12381.js";
+import buildBls12377 from "../src/bls12377.js";
 import buildThreadManager from "../src/threadman.js";
 import * as bn128wasmPrebuilt from "../src/wasm/bn128_wasm.js";
 import { base64ToUint8Array } from "../src/wasm/base64.js";
@@ -13,7 +14,7 @@ describe("curve singleton and termination concurrency", function () {
     // Pre-fix, two concurrent first builds each constructed a full curve +
     // worker pool and returned DIFFERENT objects (the loser's pool idled out
     // eventually, but identity assumptions and double resource usage stood).
-    for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381]]) {
+    for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381], ["bls12377", buildBls12377]]) {
         it(`${name}: concurrent first builds share one curve object`, async () => {
             // Another test file may have left the curve cached: end it, so these are first builds
             await (await build()).terminate();

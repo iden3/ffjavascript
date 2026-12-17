@@ -1,6 +1,7 @@
 import { assert } from "chai";
 import buildBn128 from "../src/bn128.js";
 import buildBls12381 from "../src/bls12381.js";
+import buildBls12377 from "../src/bls12377.js";
 
 // Lifecycle of the cached, shared curve and its thread manager: terminate()
 // is called by one holder of an object that others may still hold.
@@ -45,7 +46,7 @@ describe("curve lifecycle", function () {
         await curve.terminate();
     });
 
-    const curves = [["bn128", buildBn128], ["bls12381", buildBls12381]];
+    const curves = [["bn128", buildBn128], ["bls12381", buildBls12381], ["bls12377", buildBls12377]];
 
     for (const [name, build] of curves) {
         it(`${name}: a stale curve's terminate() leaves the live cached curve in the cache`, async () => {

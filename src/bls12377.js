@@ -1,12 +1,30 @@
-import { buildBls12377 as buildBls12377wasm } from "wasmcurves";
 import buildEngine from "./engine.js";
 import * as Scalar from "./scalar.js";
-import { ModuleBuilder } from "wasmbuilder";
 
-globalThis.curve_bls12377 = null;
+// Module-local singleton cache. Must NOT be on globalThis: assigning to a frozen
+// globalThis (e.g. a SES hardened-profile realm) throws at module load.
+let curve_bls12377 = null;
 
 export default async function buildBls12377(singleThread, plugins) {
-    if ((!singleThread) && (globalThis.curve_bls12377)) return globalThis.curve_bls12377;
+    if ((!singleThread) && (curve_bls12377)) return curve_bls12377;
+    // Concurrent first builds must share one curve (and one worker
+    // pool): cache the in-flight build promise, not just the result.
+    if (!singleThread) {
+        if (!building_curve_bls12377) building_curve_bls12377 = _build(singleThread, plugins).finally(() => { building_curve_bls12377 = null; });
+        return building_curve_bls12377;
+    }
+    return _build(singleThread, plugins);
+}
+
+let building_curve_bls12377 = null;
+
+async function _build(singleThread, plugins) {
+
+    // There is no prebuilt wasm for BLS12-377: it is built here, at run time, so
+    // it needs the wasm toolchain. Imported only when this curve is built, so
+    // wasmbuilder/wasmcurves stay OPTIONAL dependencies for the other curves.
+    const { ModuleBuilder } = await import("wasmbuilder");
+    const { buildBls12377: buildBls12377wasm } = await import("wasmcurves");
 
     const moduleBuilder = new ModuleBuilder();
     moduleBuilder.setMemory(25);
@@ -48,15 +66,16 @@ export default async function buildBls12377(singleThread, plugins) {
     const curve = await buildEngine(params);
     curve.terminate = async function () {
         if (!params.singleThread) {
-            globalThis.curve_bls12377 = null;
+            // only this curve's own entry: a stale holder terminating late
+            // must not evict a newer curve that others now share
+            if (curve_bls12377 === curve) curve_bls12377 = null;
             await this.tm.terminate();
         }
     };
 
     if (!singleThread) {
-        globalThis.curve_bls12377 = curve;
+        curve_bls12377 = curve;
     }
 
     return curve;
 }
-
