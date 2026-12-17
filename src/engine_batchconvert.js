@@ -1,4 +1,5 @@
 import BigBuffer from "./bigbuffer.js";
+import { ownedSlice } from "./transfer.js";
 
 export default function buildBatchConvert(tm, fnName, sIn, sOut) {
     return async function batchConvert(buffIn) {
@@ -17,7 +18,7 @@ export default function buildBatchConvert(tm, fnName, sIn, sOut) {
             }
             if (n==0) continue;
 
-            const buffChunk = buffIn.slice(i*pointsPerChunk*sIn, i*pointsPerChunk*sIn + n*sIn);
+            const buffChunk = ownedSlice(buffIn, i*pointsPerChunk*sIn, i*pointsPerChunk*sIn + n*sIn);
             const task = [
                 {cmd: "ALLOCSET", var: 0, buff:buffChunk},
                 {cmd: "ALLOC", var: 1, len:sOut * n},
@@ -29,7 +30,7 @@ export default function buildBatchConvert(tm, fnName, sIn, sOut) {
                 {cmd: "GET", out: 0, var: 1, len:sOut * n},
             ];
             opPromises.push(
-                tm.queueAction(task)
+                tm.queueAction(task, [buffChunk.buffer])
             );
         }
 

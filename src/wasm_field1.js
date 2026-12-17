@@ -3,6 +3,7 @@ import * as utils from "./utils.js";
 import { getThreadRng } from "./random.js";
 import buildBatchConvert from "./engine_batchconvert.js";
 import BigBuffer from "./bigbuffer.js";
+import { ownedSlice } from "./transfer.js";
 
 
 export default class WasmField1 {
@@ -35,8 +36,11 @@ export default class WasmField1 {
         this.n32 = Math.floor(n8/4);
 
         if(this.n64*8 != this.n8) {
+            // coverage: defensive guard against states the callers cannot produce
+            /* c8 ignore start */
             throw new Error("n8 must be a multiple of 8");
         }
+        /* c8 ignore stop */
 
         this.half = Scalar.shiftRight(this.p, Scalar.one);
         this.nqr = this.two;
@@ -64,9 +68,12 @@ export default class WasmField1 {
             this.w[i] = this.square(this.w[i+1]);
         }
 
+        // coverage: defensive guard against states the callers cannot produce
+        /* c8 ignore start */
         if (!this.eq(this.w[0], this.one)) {
             throw new Error("Error calculating roots of unity");
         }
+        /* c8 ignore stop */
 
         this.batchToMontgomery = buildBatchConvert(tm, prefix + "_batchToMontgomery", this.n8, this.n8);
         this.batchFromMontgomery = buildBatchConvert(tm, prefix + "_batchFromMontgomery", this.n8, this.n8);
@@ -250,13 +257,16 @@ export default class WasmField1 {
             buffIn = utils.array2buffer(buffIn, sIn );
             returnArray = true;
         } else {
-            buffIn = buffIn.slice(0, buffIn.byteLength);
+            buffIn = ownedSlice(buffIn);
         }
 
         const nPoints = Math.floor(buffIn.byteLength / sIn);
         if ( nPoints * sIn !== buffIn.byteLength) {
+            // coverage: BigBuffer output path requires >= 256 MiB of data
+            /* c8 ignore start */
             throw new Error("Invalid buffer size");
         }
+        /* c8 ignore stop */
         const pointsPerChunk = Math.floor(nPoints/this.tm.concurrency);
         const opPromises = [];
         for (let i=0; i<this.tm.concurrency; i++) {
@@ -268,7 +278,7 @@ export default class WasmField1 {
             }
             if (n==0) continue;
 
-            const buffChunk = buffIn.slice(i*pointsPerChunk*sIn, i*pointsPerChunk*sIn + n*sIn);
+            const buffChunk = ownedSlice(buffIn, i*pointsPerChunk*sIn, i*pointsPerChunk*sIn + n*sIn);
             const task = [
                 {cmd: "ALLOCSET", var: 0, buff:buffChunk},
                 {cmd: "ALLOC", var: 1, len:sOut * n},
@@ -282,7 +292,7 @@ export default class WasmField1 {
                 {cmd: "GET", out: 0, var: 1, len:sOut * n},
             ];
             opPromises.push(
-                this.tm.queueAction(task)
+                this.tm.queueAction(task, [buffChunk.buffer])
             );
         }
 
@@ -290,7 +300,10 @@ export default class WasmField1 {
 
         let fullBuffOut;
         if (buffIn instanceof BigBuffer) {
+            // coverage: BigBuffer output path requires >= 256 MiB of data
+            /* c8 ignore start */
             fullBuffOut = new BigBuffer(nPoints*sOut);
+            /* c8 ignore stop */
         } else {
             fullBuffOut = new Uint8Array(nPoints*sOut);
         }

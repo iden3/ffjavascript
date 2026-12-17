@@ -43,4 +43,18 @@ export default [
             ]
         }
     },
+    {
+        // The tests may use what Node.js runs: top-level await, numeric separators
+        files: ["test/**"],
+        languageOptions: {
+            ecmaVersion: "latest",
+        },
+    },
+    {
+        // `import "ses"` installs these as ambient globals
+        files: ["test/ses/**"],
+        languageOptions: {
+            globals: { lockdown: "readonly", harden: "readonly", Compartment: "readonly" },
+        },
+    },
 ];

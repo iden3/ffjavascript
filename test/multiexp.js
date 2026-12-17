@@ -96,6 +96,41 @@ for (const [name, build] of [["bn128", buildBn128], ["bls12381", buildBls12381],
             assert.equal(nTasks, tm.concurrency);
         });
 
+        it("It should keep chunks of 4096 points when there are enough for half the threads", async () => {
+            const G1 = curve.G1;
+            const tm = curve.tm;
+            // A chunk of 4096 points for each of half the threads. Smaller chunks would do more work in
+            // total, and a prover that runs several multiexps at once keeps the threads busy anyway
+            const n = 2048*tm.concurrency;
+            const sG = G1.F.n8*2;
+            const sScalar = curve.Fr.n8;
+            const affine = new Uint8Array(n*sG);
+            const scalars = new Uint8Array(n*sScalar);
+            const g = G1.toAffine(G1.g);
+            let sum = 0n;
+            for (let i=0; i<n; i++) {
+                affine.set(g, i*sG);
+                scalars[i*sScalar] = i % 251 + 1;
+                sum += BigInt(i % 251 + 1);
+            }
+
+            const queueAction = tm.queueAction;
+            let nTasks = 0;
+            tm.queueAction = function (...args) {
+                nTasks++;
+                return queueAction.apply(this, args);
+            };
+            let res;
+            try {
+                res = await G1.multiExpAffine(affine, scalars);
+            } finally {
+                tm.queueAction = queueAction;
+            }
+
+            assert(G1.eq(res, G1.timesScalar(G1.g, sum)));
+            assert.equal(nTasks, Math.ceil(n/4096));
+        });
+
         it("It should do a multiexp with scalars of other sizes", async () => {
             const G1 = curve.G1;
             for (const sScalar of [1, 4, 8, 16, 31, 64]) {

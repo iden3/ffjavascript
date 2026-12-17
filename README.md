@@ -25,6 +25,29 @@ module.exports = {
 };
 ```
 
+### Bundling without the optional wasm toolchain
+
+`wasmbuilder` and `wasmcurves` are optional dependencies. The prebuilt curves never load them: they are only needed to build a curve with custom wasm plugins (the `plugins` argument of `buildBn128`, `buildBls12381` and `getCurveFromR`). The code still names them in a dynamic `import()`, which a bundler resolves at build time. If you install with `--omit=optional`, or don't use plugins and want them out of your build output (about 210 KB minified, emitted as lazy chunks), alias both packages to a stub:
+
+```javascript
+// wasm-toolchain-stub.js
+const unavailable = () => {
+  throw new Error("custom curve plugins need wasmbuilder and wasmcurves, which this bundle leaves out");
+};
+export class ModuleBuilder { constructor() { unavailable(); } }
+export const buildBn128 = unavailable;
+export const buildBls12381 = unavailable;
+```
+
+```javascript
+// vite.config.js (webpack: the same two entries under resolve.alias)
+import { fileURLToPath } from "url";
+const stub = fileURLToPath(new URL("./wasm-toolchain-stub.js", import.meta.url));
+export default {
+  resolve: { alias: { wasmbuilder: stub, wasmcurves: stub } },
+};
+```
+
 ## License
 
 ffjavascript is part of the iden3 project copyright 2020 0KIMS association and published with GPL-3 license. Please check the COPYING file for more details.
