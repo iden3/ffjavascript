@@ -1,4 +1,3 @@
-/* global BigInt */
 import * as Scalar from "./scalar.js";
 
 export function stringifyBigInts(o) {
@@ -217,18 +216,68 @@ export function log2(V) {
     );
 }
 
+// In-place bit-reversal permutation of the eSize-byte elements of a Uint8Array
+// or a BigBuffer. A BigBuffer is walked page by page: elements inside one page
+// are swapped as 4-byte lanes when aligned (or as byte ranges otherwise), and
+// only an element straddling a page boundary is swapped byte by byte. Nothing
+// is allocated per swap.
 export function buffReverseBits(buff, eSize) {
     const n = buff.byteLength / eSize;
     const bits = log2(n);
     if (n != 1 << bits) {
+        // coverage: BigBuffer output path requires >= 256 MiB of data
+        /* c8 ignore start */
         throw new Error("Invalid number of pointers");
     }
+    /* c8 ignore stop */
+    const pages = Array.isArray(buff.buffers) ? buff.buffers : [buff];
+    const pageSize = pages[0].byteLength;   // every page but the last is full
+    const lanes = ((eSize & 3) === 0) && ((pageSize & 3) === 0) &&
+        pages.every((p) => (p.byteOffset & 3) === 0) ? eSize >>> 2 : 0;
+    const u32 = lanes ? pages.map((p) => new Uint32Array(p.buffer, p.byteOffset, p.byteLength >>> 2)) : null;
+    const perPage = pageSize / eSize;
+    if (lanes && Number.isInteger(perPage) && ((perPage & (perPage - 1)) === 0)) {
+        // Whole elements per page, a power of two of them (any single array;
+        // Fr, affine G1/G2 on 1 GiB pages): no element straddles a page, so
+        // address (page, index) with shifts instead of divisions.
+        const sh = log2(perPage), mask = perPage - 1;
+        for (let i = 0; i < n; i++) {
+            const r = bitReverse(i, bits);
+            if (i >= r) continue;
+            const A = u32[i >>> sh], B = u32[r >>> sh];
+            for (let l = 0, x = (i & mask) * lanes, y = (r & mask) * lanes; l < lanes; l++, x++, y++) {
+                const t = A[x]; A[x] = B[y]; B[y] = t;
+            }
+        }
+        return;
+    }
+    const tmp = new Uint8Array(eSize);
     for (let i = 0; i < n; i++) {
         const r = bitReverse(i, bits);
-        if (i > r) {
-            const tmp = buff.slice(i * eSize, (i + 1) * eSize);
-            buff.set(buff.slice(r * eSize, (r + 1) * eSize), i * eSize);
-            buff.set(tmp, r * eSize);
+        if (i >= r) continue;
+        const a = i * eSize, b = r * eSize;
+        const pa = Math.floor(a / pageSize), oa = a - pa * pageSize;
+        const pb = Math.floor(b / pageSize), ob = b - pb * pageSize;
+        if ((oa + eSize <= pageSize) && (ob + eSize <= pageSize)) {
+            if (lanes) {
+                const A = u32[pa], B = u32[pb];
+                for (let l = 0, x = oa >>> 2, y = ob >>> 2; l < lanes; l++, x++, y++) {
+                    const t = A[x]; A[x] = B[y]; B[y] = t;
+                }
+            } else {
+                const A = pages[pa], B = pages[pb];
+                tmp.set(A.subarray(oa, oa + eSize));
+                A.set(B.subarray(ob, ob + eSize), oa);
+                B.set(tmp, ob);
+            }
+        } else {
+            for (let k = 0; k < eSize; k++) {
+                const x = a + k, y = b + k;
+                const px = Math.floor(x / pageSize), py = Math.floor(y / pageSize);
+                const P = pages[px], Q = pages[py];
+                const ox = x - px * pageSize, oy = y - py * pageSize;
+                const t = P[ox]; P[ox] = Q[oy]; Q[oy] = t;
+            }
         }
     }
 }

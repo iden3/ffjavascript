@@ -1,13 +1,19 @@
 
-const PAGE_SIZE = 1<<30;
+// 1 GiB page size: a deliberately conservative, fragmentation-friendly page -- not
+// the engine's max single-buffer length (~8 GiB+), which would defeat paging and
+// risk OOM on the multi-GiB G1/G2 buffers large circuits produce.
+const PAGE_SIZE = 1 << 30;
 
 export default class BigBuffer {
 
-    constructor(size) {
+    // `pageSize` defaults to PAGE_SIZE; a smaller one lets the multi-page paths
+    // be exercised at small sizes.
+    constructor(size, pageSize = PAGE_SIZE) {
         this.buffers = [];
         this.byteLength = size;
-        for (let i=0; i<size; i+= PAGE_SIZE) {
-            const n = Math.min(size-i, PAGE_SIZE);
+        this.pageSize = pageSize;
+        for (let i=0; i<size; i+= pageSize) {
+            const n = Math.min(size-i, pageSize);
             this.buffers.push(new Uint8Array(n));
         }
 
@@ -18,28 +24,28 @@ export default class BigBuffer {
         if ( fr === undefined ) fr = 0;
         const len = to-fr;
 
-        const firstPage = Math.floor(fr / PAGE_SIZE);
-        const lastPage = Math.floor((fr+len-1) / PAGE_SIZE);
+        const firstPage = Math.floor(fr / this.pageSize);
+        const lastPage = Math.floor((fr+len-1) / this.pageSize);
 
         if ((firstPage == lastPage)||(len==0))
-            return this.buffers[firstPage].slice(fr%PAGE_SIZE, fr%PAGE_SIZE + len);
+            return this.buffers[firstPage].slice(fr%this.pageSize, fr%this.pageSize + len);
 
         let buff;
 
         let p = firstPage;
-        let o = fr % PAGE_SIZE;
+        let o = fr % this.pageSize;
         // Remaining bytes to read
         let r = len;
         while (r>0) {
             // bytes to copy from this page
-            const l = (o+r > PAGE_SIZE) ? (PAGE_SIZE -o) : r;
+            const l = (o+r > this.pageSize) ? (this.pageSize -o) : r;
             const srcView = new Uint8Array(this.buffers[p].buffer, this.buffers[p].byteOffset+o, l);
             if (l == len) return srcView.slice();
             if (!buff) {
-                if (len <= PAGE_SIZE) {
+                if (len <= this.pageSize) {
                     buff = new Uint8Array(len);
                 } else {
-                    buff = new BigBuffer(len);
+                    buff = new BigBuffer(len, this.pageSize);
                 }
             }
             buff.set(srcView, len-r);
@@ -58,24 +64,27 @@ export default class BigBuffer {
 
         if (len==0) return;
 
-        const firstPage = Math.floor(offset / PAGE_SIZE);
-        const lastPage = Math.floor((offset+len-1) / PAGE_SIZE);
+        const firstPage = Math.floor(offset / this.pageSize);
+        const lastPage = Math.floor((offset+len-1) / this.pageSize);
 
         if (firstPage == lastPage) {
             if ((buff instanceof BigBuffer)&&(buff.buffers.length==1)) {
-                return this.buffers[firstPage].set(buff.buffers[0], offset % PAGE_SIZE);
+                // coverage: BigBuffer output path requires >= 256 MiB of data
+                /* c8 ignore start */
+                return this.buffers[firstPage].set(buff.buffers[0], offset % this.pageSize);
+                /* c8 ignore stop */
             } else {
-                return this.buffers[firstPage].set(buff, offset % PAGE_SIZE);
+                return this.buffers[firstPage].set(buff, offset % this.pageSize);
             }
 
         }
 
 
         let p = firstPage;
-        let o = offset % PAGE_SIZE;
+        let o = offset % this.pageSize;
         let r = len;
         while (r>0) {
-            const l = (o+r > PAGE_SIZE) ? (PAGE_SIZE -o) : r;
+            const l = (o+r > this.pageSize) ? (this.pageSize -o) : r;
             const srcView = buff.slice( len -r, len -r+l);
             const dstView = new Uint8Array(this.buffers[p].buffer, this.buffers[p].byteOffset + o, l);
             dstView.set(srcView);

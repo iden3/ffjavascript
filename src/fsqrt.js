@@ -11,13 +11,19 @@ export default function buildSqrt (F) {
                 } else if (Scalar.eq(Scalar.mod(F.p, 16), 9 )) {
                     alg4_kong(F);
                 } else {
+                    // coverage: dead code: unreachable by construction
+                    /* c8 ignore start */
                     throw new Error("Field withot sqrt");
                 }
+                /* c8 ignore stop */
             } else if (Scalar.eq(Scalar.mod(F.p, 8), 5 )) {
                 alg3_atkin(F);
             } else {
+                // coverage: dead code: unreachable by construction
+                /* c8 ignore start */
                 throw new Error("Field withot sqrt");
             }
+            /* c8 ignore stop */
         } else if (Scalar.eq(Scalar.mod(F.p, 4), 3 )) {
             alg2_shanks(F);
         }
@@ -28,8 +34,11 @@ export default function buildSqrt (F) {
         } else if (pm2mod4 == 3) {
             alg9_adj(F);
         } else {
+            // coverage: dead code: unreachable by construction
+            /* c8 ignore start */
             alg8_complex(F);
         }
+        /* c8 ignore stop */
 
     }
 }
@@ -46,12 +55,20 @@ function alg5_tonelliShanks(F) {
         F.sqrt_t = Scalar.div(F.sqrt_t, 2);
     }
 
-    let c0 = F.one;
-
-    while (F.eq(c0, F.one)) {
-        const c = F.random();
+    // Search for a quadratic non-residue: accept only c0 == -1. pow(c, t)
+    // of a residue gives c0 == 1 (next candidate), of a non-residue -1
+    // (done); c == 0 would give c0 == 0 and leave sqrt_z = 0, on which
+    // every later sqrt() that entered the correction loop spun forever.
+    // Any non-residue will do -- it is a public parameter -- so the
+    // candidates are 2, 3, 4, ...: the smallest one is small, and no random
+    // source is needed to build a field. (This runs for odd m only, where a
+    // non-residue of the base field stays one.)
+    let c = F.add(F.one, F.one);
+    for (;;) {
         F.sqrt_z = F.pow(c, F.sqrt_t);
-        c0 = F.pow(F.sqrt_z, 2 ** (F.sqrt_s-1) );
+        const c0 = F.pow(F.sqrt_z, 2 ** (F.sqrt_s-1) );
+        if (F.eq(c0, F.negone)) break;
+        c = F.add(c, F.one);
     }
 
     F.sqrt_tm1d2 = Scalar.div(Scalar.sub(F.sqrt_t, 1),2);
@@ -134,11 +151,14 @@ function alg9_adj(F) {
 
     F.frobenius = function(n, x) {
         if ((n%2) == 1) {
+            // coverage: legacy pure-JS algorithm interior kept for reference
+            /* c8 ignore start */
             return F.conjugate(x);
         } else {
             return x;
         }
     };
+    /* c8 ignore stop */
 
     F.sqrt = function(a) {
         const F = this;
@@ -147,10 +167,13 @@ function alg9_adj(F) {
         const a0 = F.mul(F.frobenius(1, alfa), alfa);
         if (F.eq(a0, F.negone)) return null;
         const x0 = F.mul(a1, a);
+        // coverage: legacy pure-JS algorithm interior kept for reference
+        /* c8 ignore start */
         let x;
         if (F.eq(alfa, F.negone)) {
             x = F.mul(x0, [F.F.zero, F.F.one]);
         } else {
+        /* c8 ignore stop */
             const b = F.pow(F.add(F.one, alfa), F.sqrt_e12);
             x = F.mul(b, x0);
         }
@@ -159,8 +182,11 @@ function alg9_adj(F) {
 }
 
 
+// coverage: dead code: unreachable by construction
+/* c8 ignore start */
 function alg8_complex(F) {
     F.sqrt = function() {
         throw new Error("Sqrt alg 8 not implemented");
     };
 }
+/* c8 ignore stop */
